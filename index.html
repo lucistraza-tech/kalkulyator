@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>Калькулятор внутрішнього простору</title>
+<style>
+    /* ===== Тема Windows 11: світла/темна береться з системи ===== */
+    :root {
+        --accent: #0067c0;
+        --accent-hover: #1975c5;
+        --accent-text: #ffffff;
+        --bg: #f3f3f3;
+        --bg-grad: linear-gradient(135deg, #eef2f9 0%, #f3f3f3 45%, #f5f0f3 100%);
+        --window: rgba(243,243,243,0.92);
+        --nav-hover: rgba(0,0,0,0.04);
+        --nav-active: rgba(0,0,0,0.06);
+        --card: #ffffff;
+        --card-2: #fbfbfb;
+        --stroke: rgba(0,0,0,0.0803);
+        --stroke-strong: rgba(0,0,0,0.14);
+        --text: #1a1a1a;
+        --text-2: #5d5d5d;
+        --text-3: #8a8a8a;
+        --input-bg: #ffffff;
+        --input-border: rgba(0,0,0,0.06);
+        --input-bottom: rgba(0,0,0,0.45);
+        --success: #0f7b0f;
+        --success-bg: #dff6dd;
+        --danger: #c42b1c;
+        --danger-bg: #fde7e9;
+        --info-bg: #eff4f9;
+        --warn: #9d5d00;
+        --warn-bg: #fff4ce;
+        --schema-frame: #5d5d5d;
+        --schema-bg: #e6e6e6;
+        --schema-niche: #ffffff;
+        --schema-fixed: #e9f6e8;
+        --schema-divider: #5d5d5d;
+        --schema-offset-a: #b4b4b4;
+        --schema-offset-b: #9ab0d6;
+        --shadow: 0 8px 32px rgba(0,0,0,0.14), 0 2px 8px rgba(0,0,0,0.06);
+    }
+    @supports (color: AccentColor) {
+        :root { --accent: AccentColor; --accent-hover: AccentColor; --accent-text: AccentColorText; }
+    }
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --accent: #4cc2ff;
+            --accent-hover: #47b1e8;
+            --accent-text: #000000;
+            --bg: #202020;
+            --bg-grad: linear-gradient(135deg, #1c2230 0%, #202020 45%, #241f24 100%);
+            --window: rgba(32,32,32,0.94);
+            --nav-hover: rgba(255,255,255,0.06);
+            --nav-active: rgba(255,255,255,0.09);
+            --card: #2b2b2b;
+            --card-2: #272727;
+            --stroke: rgba(255,255,255,0.07);
+            --stroke-strong: rgba(255,255,255,0.14);
+            --text: #ffffff;
+            --text-2: #c5c5c5;
+            --text-3: #9a9a9a;
+            --input-bg: rgba(255,255,255,0.06);
+            --input-border: rgba(255,255,255,0.08);
+            --input-bottom: rgba(255,255,255,0.55);
+            --success: #6ccb5f;
+            --success-bg: #393d1b;
+            --danger: #ff99a4;
+            --danger-bg: #442726;
+            --info-bg: #2a3138;
+            --warn: #fce100;
+            --warn-bg: #433519;
+            --schema-frame: #9a9a9a;
+            --schema-bg: #1c1c1c;
+            --schema-niche: #323232;
+            --schema-fixed: #263a26;
+            --schema-divider: #8a8a8a;
+            --schema-offset-a: #4a4a4a;
+            --schema-offset-b: #3d4d6b;
+            --shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+        @supports (color: AccentColor) {
+            :root { --accent: AccentColor; --accent-hover: AccentColor; --accent-text: AccentColorText; }
+        }
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-height: 100%; background: var(--bg); }
+    body {
+        font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+        font-size: 14px;
+        background: var(--bg-grad);
+                color: var(--text);
+        margin: 0;
+        padding: 24px;
+        min-height: 100vh;
+    }
+
+    /* ===== Вікно ===== */
+    .window {
+        max-width: 1240px;
+        margin: 0 auto;
+        background: var(--window);
+        backdrop-filter: blur(30px) saturate(140%);
+        -webkit-backdrop-filter: blur(30px) saturate(140%);
+        border: 1px solid var(--stroke-strong);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+
+    .titlebar {
+        height: 40px;
+        display: flex;
+        align-items: center;
+        padding-left: 14px;
+        user-select: none;
+    }
+    .titlebar .app-icon { width: 16px; height: 16px; margin-right: 12px; flex-shrink: 0; }
+    .titlebar .app-title { font-size: 12px; color: var(--text-2); flex: 1; }
+    .caption-btn {
+        width: 46px; height: 40px; border: none; background: transparent;
+        display: flex; align-items: center; justify-content: center; color: var(--text);
+        cursor: default;
+    }
+    .caption-btn:hover { background: var(--nav-hover); }
+    .caption-btn.close:hover { background: #c42b1c; color: #fff; }
+    .caption-btn svg { width: 10px; height: 10px; }
+
+    .layout {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        min-height: 640px;
+    }
+
+    /* ===== Навігація (як у «Параметрах» Windows 11) ===== */
+    .nav { padding: 4px 8px 16px 8px; }
+    .nav-header { padding: 8px 12px 16px; font-size: 20px; font-weight: 600; font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+    .nav-item {
+        position: relative;
+        display: flex; align-items: center; gap: 14px;
+        width: 100%;
+        height: 38px;
+        padding: 0 12px;
+        margin-bottom: 3px;
+        border: none; border-radius: 5px;
+        background: transparent;
+        color: var(--text);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+    .nav-item:hover { background: var(--nav-hover); }
+    .nav-item.active { background: var(--nav-active); }
+    .nav-item.active::before {
+        content: ""; position: absolute; left: 0; top: 50%;
+        width: 3px; height: 16px; transform: translateY(-50%);
+        border-radius: 2px; background: var(--accent);
+    }
+    .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.9; }
+
+    .content { padding: 8px 32px 32px 16px; overflow: hidden; }
+    .page { display: none; animation: pageIn .25s ease; }
+    .page.active { display: block; }
+    @keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .page-title {
+        font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+        font-size: 28px; font-weight: 600; margin: 4px 0 20px;
+    }
+    .page-subtitle { font-size: 14px; font-weight: 600; margin: 24px 0 8px; }
+
+    /* ===== Картки ===== */
+    .card {
+        background: var(--card);
+        border: 1px solid var(--stroke);
+        border-radius: 7px;
+        padding: 16px 18px;
+        margin-bottom: 4px;
+    }
+    .card + .card { margin-top: 0; }
+    .card-title { font-weight: 600; margin: 0 0 4px; }
+    .card-desc { color: var(--text-2); font-size: 12px; margin: 0 0 12px; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stack > .card { margin-bottom: 4px; }
+
+    /* Рядок налаштувань: підпис ліворуч, поле праворуч */
+    .setting-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        background: var(--card); border: 1px solid var(--stroke);
+        border-radius: 7px; padding: 12px 18px; margin-bottom: 4px; min-height: 64px;
+    }
+    .setting-row .s-label { font-weight: 400; }
+    .setting-row .s-hint { color: var(--text-2); font-size: 12px; margin-top: 2px; }
+    .setting-row input[type="number"] { width: 150px; }
+
+    label { display: block; font-size: 14px; margin-bottom: 6px; }
+
+    /* ===== Поля вводу (Win11 TextBox) ===== */
+    input[type="number"] {
+        width: 100%;
+        height: 32px;
+        padding: 0 10px;
+        font: inherit;
+        color: var(--text);
+        background: var(--input-bg);
+        border: 1px solid var(--input-border);
+        border-bottom: 1px solid var(--input-bottom);
+        border-radius: 4px;
+        outline: none;
+        transition: background .1s;
+    }
+    input[type="number"]:hover { background: var(--card-2); }
+    input[type="number"]:focus {
+        background: var(--card);
+        border-bottom: 2px solid var(--accent);
+        padding-bottom: 0;
+    }
+    input[type="number"]:disabled { opacity: 0.45; }
+    input::placeholder { color: var(--text-3); }
+
+    /* ===== Радіокнопки Win11 ===== */
+    .radio {
+        display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+        margin: 0 0 8px; font-weight: 400;
+    }
+    .radio input {
+        appearance: none; -webkit-appearance: none;
+        width: 20px; height: 20px; margin: 0;
+        border: 1px solid var(--input-bottom); border-radius: 50%;
+        background: var(--input-bg);
+        display: grid; place-items: center; cursor: pointer;
+    }
+    .radio input::after {
+        content: ""; width: 0; height: 0; border-radius: 50%;
+        background: var(--accent-text); transition: all .12s;
+    }
+    .radio input:checked { background: var(--accent); border-color: var(--accent); }
+    .radio input:checked::after { width: 8px; height: 8px; }
+
+    .individual-dividers, .individual-niches {
+        margin-top: 10px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        gap: 8px;
+    }
+    .individual-dividers label { font-size: 12px; color: var(--text-2); margin-bottom: 4px; }
+    .individual-dividers.disabled { opacity: 0.45; pointer-events: none; }
+
+    .niche-input-card {
+        background: var(--card-2);
+        padding: 8px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--stroke);
+    }
+    .niche-input-card label { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    .niche-input-wrap { position: relative; }
+    .niche-input-wrap input { padding-right: 28px; }
+    .niche-reset-btn {
+        position: absolute; right: 3px; top: 50%; transform: translateY(-50%);
+        width: 24px; height: 24px; border: none; border-radius: 4px;
+        background: transparent; cursor: pointer; color: var(--text-2);
+        font-size: 11px; line-height: 1; display: none;
+    }
+    .niche-reset-btn:hover { background: var(--nav-hover); color: var(--danger); }
+    .niche-status { font-size: 11px; color: var(--text-3); margin-top: 4px; display: block; }
+    .niche-status.is-fixed { color: var(--success); font-weight: 600; }
+
+    /* ===== InfoBar ===== */
+    .infobar {
+        display: flex; gap: 10px; align-items: flex-start;
+        padding: 12px 16px; border-radius: 7px; border: 1px solid var(--stroke);
+        margin: 4px 0;
+    }
+    .infobar .ib-icon {
+        width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+        display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; margin-top: 1px;
+    }
+    .infobar.error { background: var(--danger-bg); }
+    .infobar.error .ib-icon { background: var(--danger); }
+    .infobar.success { background: var(--success-bg); }
+    .infobar.success .ib-icon { background: var(--success); }
+    .infobar.info { background: var(--info-bg); }
+    .infobar.info .ib-icon { background: var(--accent); color: var(--accent-text); }
+    .infobar.warn { background: var(--warn-bg); }
+    .infobar.warn .ib-icon { background: var(--warn); color: #000; }
+    #error { display: none; }
+
+    /* ===== Схема ===== */
+    .visualization-container { overflow-x: auto; padding: 4px 0; }
+    .schema {
+        display: flex; align-items: stretch;
+        border: 4px solid var(--schema-frame);
+        background: var(--schema-bg);
+        height: 180px; position: relative; min-width: 600px; border-radius: 3px;
+    }
+    .edge-offset {
+        display: flex; align-items: center; justify-content: center;
+        font-size: 11px; font-weight: 600; color: #fff;
+        background-image: repeating-linear-gradient(45deg, var(--schema-offset-a), var(--schema-offset-a) 10px, var(--schema-offset-b) 10px, var(--schema-offset-b) 20px);
+    }
+    .section {
+        background: var(--schema-niche);
+        flex-grow: 1;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        font-weight: 600; font-size: 15px; color: var(--accent);
+        border-left: 1px dashed var(--stroke-strong);
+        border-right: 1px dashed var(--stroke-strong);
+        position: relative;
+    }
+    .section.fixed-mode { background: var(--schema-fixed); color: var(--success); flex-grow: 0; }
+    .divider-bar { background: var(--schema-divider); }
+    .dimension-line {
+        position: absolute; bottom: 6px; left: 2px; right: 2px;
+        text-align: center; font-size: 12px; color: var(--text);
+        background: var(--card); padding: 2px 4px; border-radius: 3px;
+        border-left: 2px solid var(--accent); border-right: 2px solid var(--accent);
+    }
+    .fixed-mode .dimension-line { border-left-color: var(--success); border-right-color: var(--success); }
+
+    .rounding-variants { display: flex; gap: 12px; flex-wrap: wrap; }
+    .rounding-variants .rv {
+        flex: 1; min-width: 220px;
+        background: var(--card-2); border: 1px solid var(--stroke); border-radius: 6px; padding: 12px 14px;
+    }
+    .rv .rv-title { font-weight: 600; margin-bottom: 6px; }
+    .rv .rv-big { font-size: 22px; font-weight: 600; font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+    .rv .rv-big.lower { color: var(--danger); }
+    .rv .rv-big.higher { color: var(--success); }
+    .rv small { color: var(--text-2); }
+
+    /* ===== Інформаційні таблиці ===== */
+    .seg {
+        display: inline-flex; background: var(--card); border: 1px solid var(--stroke);
+        border-radius: 6px; padding: 3px; margin-bottom: 12px; gap: 2px;
+    }
+    .seg button {
+        border: none; background: transparent; color: var(--text); font: inherit;
+        padding: 6px 18px; border-radius: 4px; cursor: pointer;
+    }
+    .seg button:hover { background: var(--nav-hover); }
+    .seg button.active { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+
+    table.info {
+        width: 100%; border-collapse: separate; border-spacing: 0;
+        background: var(--card); border: 1px solid var(--stroke); border-radius: 7px; overflow: hidden;
+        margin-bottom: 4px;
+    }
+    table.info caption {
+        text-align: left; font-weight: 600; font-size: 14px; padding: 0 0 8px; caption-side: top;
+    }
+    table.info th {
+        text-align: left; font-weight: 600; font-size: 12px; color: var(--text-2);
+        padding: 10px 14px; background: var(--card-2); border-bottom: 1px solid var(--stroke);
+    }
+    table.info td { padding: 10px 14px; border-bottom: 1px solid var(--stroke); vertical-align: top; }
+    table.info tr:last-child td { border-bottom: none; }
+    table.info tbody tr:hover td { background: var(--nav-hover); }
+    table.info td.num { width: 36px; color: var(--text-3); text-align: right; padding-right: 0; }
+    table.info td.norm { width: 38%; font-weight: 600; }
+    .alt { color: var(--text-2); font-size: 12px; display: block; margin-top: 2px; }
+    .badge {
+        display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 10px;
+        background: var(--warn-bg); color: var(--warn); margin-left: 4px;
+    }
+    .doc-date { color: var(--text-3); font-size: 12px; margin-top: 16px; }
+
+    .search-box { position: relative; max-width: 360px; margin-bottom: 16px; }
+    .search-box input {
+        width: 100%; height: 32px; padding: 0 10px 0 34px; font: inherit; color: var(--text);
+        background: var(--input-bg); border: 1px solid var(--input-border); border-bottom: 1px solid var(--input-bottom);
+        border-radius: 4px; outline: none;
+    }
+    .search-box input:focus { border-bottom: 2px solid var(--accent); }
+    .search-box svg { position: absolute; left: 10px; top: 9px; width: 14px; height: 14px; color: var(--text-2); }
+    tr.hidden-row { display: none; }
+    table.info.all-hidden { display: none; }
+
+    .glue-tools { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+    .glue-tools .search-box { flex: 1; min-width: 240px; max-width: 420px; margin-bottom: 12px; }
+    .glue-chip { display: inline-block; padding: 2px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; border: 1px solid var(--stroke-strong); }
+    .glue-chip.glue-white { background: #ffffff; color: #1a1a1a; }
+    .glue-chip.glue-clear { background: transparent; color: var(--text-2); border-style: dashed; }
+    #glueTable td.norm { width: 160px; }
+
+    /* ===== Адаптив ===== */
+    @media (max-width: 900px) {
+        body { padding: 0; }
+        .window { border-radius: 0; border: none; }
+        .titlebar { display: none; }
+        .layout { grid-template-columns: 1fr; }
+        .nav { display: flex; overflow-x: auto; gap: 4px; padding: 8px; border-bottom: 1px solid var(--stroke); }
+        .nav-header { display: none; }
+        .nav-item { width: auto; white-space: nowrap; margin: 0; }
+        .nav-item.active::before { left: 50%; top: auto; bottom: 0; width: 16px; height: 3px; transform: translateX(-50%); }
+        .content { padding: 12px; }
+        .grid { grid-template-columns: 1fr; }
+        .setting-row { flex-direction: column; align-items: stretch; }
+        .setting-row input[type="number"] { width: 100%; }
+    }
+</style>
+</head>
+<body>
+
+<div class="window">
+    <div class="titlebar">
+        <svg class="app-icon" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.3" style="color:var(--accent)"/><line x1="6" y1="2.5" x2="6" y2="13.5" stroke="currentColor" stroke-width="1.3" style="color:var(--accent)"/><line x1="10" y1="2.5" x2="10" y2="13.5" stroke="currentColor" stroke-width="1.3" style="color:var(--accent)"/></svg>
+        <span class="app-title">Калькулятор внутрішнього простору</span>
+        <button class="caption-btn" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 10 10"><line x1="0" y1="5" x2="10" y2="5" stroke="currentColor"/></svg></button>
+        <button class="caption-btn" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 10 10"><rect x="0.5" y="0.5" width="9" height="9" rx="1" fill="none" stroke="currentColor"/></svg></button>
+        <button class="caption-btn close" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M0 0L10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+    </div>
+
+    <div class="layout">
+        <nav class="nav">
+            <div class="nav-header">Виробництво</div>
+            <button class="nav-item active" data-page="calc">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M6 2.5v11M10 2.5v11"/></svg>
+                Калькулятор ніш
+            </button>
+            <button class="nav-item" data-page="pack">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 5l6-3 6 3v6l-6 3-6-3z"/><path d="M2 5l6 3 6-3M8 8v6"/></svg>
+                Етикетки і пакування
+            </button>
+            <button class="nav-item" data-page="facade">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.5" y="1.5" width="11" height="13" rx="1"/><rect x="5" y="4" width="6" height="8"/></svg>
+                Фасади рамкові
+            </button>
+            <button class="nav-item" data-page="materials">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1.5 5.5h13v3h-13zM1.5 8.5h13v3h-13z"/></svg>
+                Профіль, склейка, кашування
+            </button>
+            <button class="nav-item" data-page="soft">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 13.5V5a2.5 2.5 0 0 1 2.5-2.5h7.5"/><path d="M6 13.5V6.5a1 1 0 0 1 1-1h6"/></svg>
+                Кромка на софт
+            </button>
+        </nav>
+
+        <main class="content">
+
+            <!-- ================= КАЛЬКУЛЯТОР ================= -->
+            <section class="page active" id="page-calc">
+                <h1 class="page-title">Прорахунок внутрішнього простору</h1>
+
+                <div class="grid">
+                    <div class="stack">
+                        <div class="setting-row">
+                            <div><div class="s-label">1. Загальний розмір</div><div class="s-hint">мм</div></div>
+                            <input type="number" id="totalSize" value="1392" min="1">
+                        </div>
+                        <div class="setting-row">
+                            <div><div class="s-label">2. Кількість розділювачів</div><div class="s-hint">шт</div></div>
+                            <input type="number" id="dividerCount" value="2" min="0">
+                        </div>
+                        <div class="setting-row">
+                            <div><div class="s-label">4. Відступ зліва</div><div class="s-hint">мм</div></div>
+                            <input type="number" id="offsetLeft" value="0" min="0">
+                        </div>
+                        <div class="setting-row">
+                            <div><div class="s-label">5. Відступ справа</div><div class="s-hint">мм</div></div>
+                            <input type="number" id="offsetRight" value="0" min="0">
+                        </div>
+                    </div>
+
+                    <div class="stack">
+                        <div class="card">
+                            <p class="card-title">3. Розмір розділювача</p>
+                            <p class="card-desc">Товщина плити, мм</p>
+                            <label class="radio"><input type="radio" name="thickMode" value="all" checked> Однакова для всіх</label>
+                            <input type="number" id="baseThickness" value="3" min="0" style="margin-bottom:14px;">
+                            <label class="radio"><input type="radio" name="thickMode" value="each"> Вказати окремо</label>
+                            <div id="individualDividersContainer" class="individual-dividers disabled"></div>
+                        </div>
+
+                        <div class="card">
+                            <p class="card-title">Розміри ніш</p>
+                            <p class="card-desc">Впишіть число — ніша стане фіксованою. Очистіть поле — знову авто.</p>
+                            <div id="individualNichesContainer" class="individual-niches"></div>
+                        </div>
+
+                        <div id="error" class="infobar error">
+                            <div class="ib-icon">✕</div>
+                            <div><b>Помилка.</b> Сума фіксованих ніш, відступів та деталей перевищує загальний розмір.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2 class="page-subtitle">Візуальна схема та габарити ніш</h2>
+                <div class="card">
+                    <div class="visualization-container">
+                        <div id="schema" class="schema"></div>
+                    </div>
+                </div>
+
+                <div id="roundingResults" style="display:none;">
+                    <h2 class="page-subtitle">Підгонка автоматичних ніш під ціле число</h2>
+                    <div class="card">
+                        <div id="roundingVariants" class="rounding-variants"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= ПАКУВАННЯ ================= -->
+            <section class="page" id="page-pack">
+                <h1 class="page-title">Етикетки і пакувальний матеріал</h1>
+
+                <div class="seg" id="packSeg">
+                    <button class="active" data-client="lutz">Lutz</button>
+                    <button data-client="jysk">Jysk</button>
+                </div>
+
+                <table class="info pack-table" data-client="lutz">
+                    <thead><tr><th></th><th>Матеріал</th><th>Норма</th></tr></thead>
+                    <tbody>
+                        <tr><td class="num">1</td><td>Самоклейка А4 для етикеток</td><td class="norm">0,35 шт на кожну пачку</td></tr>
+                        <tr><td class="num">2</td><td>Етикетка 7,6×2,8 (фурнітура)</td><td class="norm">1 шт.</td></tr>
+                        <tr><td class="num">3</td><td>Плівка поліпропіленова БОПП 0,035 × 240 мм</td><td class="norm">0,022 шт.</td></tr>
+                        <tr><td class="num">4</td><td>Скоба А-12 (для пачок)</td><td class="norm">4 шт.</td></tr>
+                        <tr><td class="num">5</td><td>Скотч 48×200</td><td class="norm">16 п.м. / 1 пачку</td></tr>
+                        <tr><td class="num">6</td><td>Кульок (180×250) zip 50 мкр LDPE</td><td class="norm">2 шт.</td></tr>
+                        <tr><td class="num">7</td><td>Кульок (50×70) zip 50 мкр LDPE</td><td class="norm">1 шт.</td></tr>
+                        <tr><td class="num">8</td><td>Інструкції зборки 24 ст.</td><td class="norm">1 шт.</td></tr>
+                        <tr><td class="num">9</td><td>Червона стрічка</td><td class="norm">0,5 п.м. на пачку з фурнітурою</td></tr>
+                        <tr><td class="num">10</td><td>Бренд наклейка</td><td class="norm">1 шт.</td></tr>
+                    </tbody>
+                </table>
+
+                <table class="info pack-table" data-client="jysk" style="display:none;">
+                    <thead><tr><th></th><th>Матеріал</th><th>Норма</th></tr></thead>
+                    <tbody>
+                        <tr><td class="num">1</td><td>Самоклейка А4 для етикеток</td><td class="norm">0,35 шт <span class="alt">тільки на пачку з фурнітурою</span></td></tr>
+                        <tr><td class="num">2</td><td>Етикет стрічка 26×16</td><td class="norm">Н-д 0,015 шт. <span class="alt">якщо 12 заготовок</span></td></tr>
+                        <tr><td class="num">3</td><td>Плівка поліпропіленова БОПП 0,035 × 240 мм</td><td class="norm">0,022 шт.</td></tr>
+                        <tr><td class="num">4</td><td>Скоба А-12 (для пачок)</td><td class="norm">4 шт.</td></tr>
+                        <tr><td class="num">5</td><td>Скотч 48×200</td><td class="norm">16 п.м. / 1 пачку</td></tr>
+                        <tr><td class="num">6</td><td>Кульок (180×250) zip 50 мкр LDPE</td><td class="norm">2 шт.</td></tr>
+                        <tr><td class="num">7</td><td>Кульок (50×70) zip 50 мкр LDPE</td><td class="norm">1 шт.</td></tr>
+                        <tr><td class="num">8</td><td>Інструкції зборки 32 ст. (для первинної)</td><td class="norm">1 шт. <span class="badge">УВАГА! Білий папір</span></td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- ================= ФАСАДИ ================= -->
+            <section class="page" id="page-facade">
+                <h1 class="page-title">Фасади рамкові</h1>
+
+                <h2 class="page-subtitle">Фасад рамковий прямий</h2>
+                <table class="info">
+                    <tbody>
+                        <tr><td class="num">1</td><td>Профіль</td><td class="norm">розхід 12%</td></tr>
+                        <tr><td class="num">2</td><td>Кромка на торець</td><td class="norm">50 см на один торець, 2 м.п. на фасад</td></tr>
+                        <tr><td class="num">3</td><td>Шпилька PINS 6 type 10 mm</td><td class="norm">на око</td></tr>
+                        <tr><td class="num">4</td><td>Клей KILTO-KESTOKOL D-300<span class="alt">NUNIVIL 1020 D3, Jowakoll 103.05</span></td><td class="norm">8 гр / м.п. профіля по периметру</td></tr>
+                        <tr><td class="num">5</td><td>Клей KILTO-KESTOKOL D-300<span class="alt">NUNIVIL 1020 D3, Jowakoll 103.05</span></td><td class="norm">2 гр / на один колик</td></tr>
+                    </tbody>
+                </table>
+
+                <h2 class="page-subtitle">Фасад рамковий 45 градусів</h2>
+                <table class="info">
+                    <tbody>
+                        <tr><td class="num">1</td><td>Профіль</td><td class="norm">розхід 15%</td></tr>
+                        <tr><td class="num">2</td><td>Клей Kleiberit 347 (швидкий)<span class="alt">NUNIVIL 1000 D3</span></td><td class="norm">4 гр / фасад</td></tr>
+                        <tr><td class="num">3</td><td>Клей KILTO-KESTOKOL D-300<span class="alt">NUNIVIL 1020 D3, Jowakoll 103.05</span></td><td class="norm">8 гр / м.п. профіля по периметру</td></tr>
+                        <tr><td class="num">4</td><td>Клей KILTO-KESTOKOL D-300<span class="alt">NUNIVIL 1020 D3, Jowakoll 103.05</span></td><td class="norm">2 гр / на один колик</td></tr>
+                        <tr><td class="num">5</td><td>Скоба NP 12 мм</td><td class="norm">8 шт / на фасад без коликів</td></tr>
+                        <tr><td class="num">6</td><td>Шпилька PINS 6 type 10 mm</td><td class="norm">на око</td></tr>
+                    </tbody>
+                </table>
+
+                <h2 class="page-subtitle">Фасад рамковий — якщо вітрина</h2>
+                <div class="infobar info" style="margin-bottom:4px;">
+                    <div class="ib-icon">i</div>
+                    <div>Для вітрини клей D-300 <b>по периметру</b> заміняємо на:</div>
+                </div>
+                <table class="info">
+                    <tbody>
+                        <tr><td class="num">1</td><td>Клей KILTO Pro N10 (для приклеювання скла)</td><td class="norm">10 гр / м.п. профіля по периметру</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- ================= МАТЕРІАЛИ ================= -->
+            <section class="page" id="page-materials">
+                <h1 class="page-title">Профіль, склейка, кашування</h1>
+
+                <h2 class="page-subtitle">Калькуляція на 1 м.п. профіля</h2>
+                <table class="info">
+                    <tbody>
+                        <tr><td class="num">1</td><td>МДФ сира</td><td class="norm">16%</td></tr>
+                        <tr><td class="num">2</td><td>Фолія для окутки</td><td class="norm">6%</td></tr>
+                        <tr><td class="num">3</td><td>Клей TERMOKOL 2039/15 (для окутки)<span class="alt">Термопал UNIBORD 709 (868)</span></td><td class="norm">80 гр / м.кв плівки з відходом</td></tr>
+                    </tbody>
+                </table>
+
+                <h2 class="page-subtitle">Склейка плити</h2>
+                <table class="info">
+                    <tbody>
+                        <tr><td class="num">1</td><td>Клей KILTO-KESTOKOL D-300<span class="alt">NUNIVIL 1020 D3, Jowakoll 103.05</span></td><td class="norm">150 гр / м.кв.</td></tr>
+                        <tr><td class="num">2</td><td>Шпилька PINS 6 type 25 mm</td><td class="norm">на око</td></tr>
+                    </tbody>
+                </table>
+
+                <h2 class="page-subtitle">Кашування (розхід на одну сторону)</h2>
+                <table class="info">
+                    <tbody>
+                        <tr><td class="num">1</td><td>ДСП шліфована</td><td class="norm">35%</td></tr>
+                        <tr><td class="num">2</td><td>Смола КФЖ</td><td class="norm">50 гр / м.кв. плити <span class="alt">вже з коефіцієнтом 35%</span></td></tr>
+                        <tr><td class="num">3</td><td>Фолія</td><td class="norm">ДСП + 35% + 5%</td></tr>
+                    </tbody>
+                </table>
+                <div class="doc-date">Дані від 11.06.2026</div>
+            </section>
+
+            <!-- ================= КРОМКА НА СОФТ ================= -->
+            <section class="page" id="page-soft">
+                <h1 class="page-title">Кромка на софт</h1>
+
+                <div class="infobar warn" style="margin-bottom:4px;">
+                    <div class="ib-icon">!</div>
+                    <div><b>УВАГА! Клей рахується в кілограмах.</b> Розхід 600 гр — з розрахунку на <b>ширину кромки</b>, а не товщину ДСП.</div>
+                </div>
+                <table class="info">
+                    <tbody>
+                        <tr><td class="num">1</td><td>Клей для кромки EVA UNIBORD 625 BIANCO<span class="alt">розплав білий (для софтів)</span></td><td class="norm">600 гр, в кг</td></tr>
+                        <tr><td class="num">2</td><td>Клей для кромки EVA UNIBORD 625<span class="alt">розплав прозорий (для софтів)</span></td><td class="norm">600 гр, в кг</td></tr>
+                        <tr><td class="num">3</td><td>Висота кромки</td><td class="norm">+2 мм зверху, +2 мм знизу</td></tr>
+                        <tr><td class="num">4</td><td>Заготовки на порізку</td><td class="norm">+10 мм від чистого розміру <span class="alt">по стороні софта</span></td></tr>
+                    </tbody>
+                </table>
+
+                <h2 class="page-subtitle">Який клей-розплав іде на плиту</h2>
+                <div class="glue-tools">
+                    <div class="search-box">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l4.5 4.5"/></svg>
+                        <input type="text" id="glueSearch" placeholder="Пошук ДСП: колір або код, напр. 0164">
+                    </div>
+                    <div class="seg" id="glueSeg">
+                        <button class="active" data-f="all">Усі</button>
+                        <button data-f="glue-white">Білий</button>
+                        <button data-f="glue-clear">Прозорий</button>
+                    </div>
+                </div>
+                <table class="info" id="glueTable">
+                    <thead><tr><th></th><th>Колір ДСП</th><th>Клей розплав</th></tr></thead>
+                    <tbody>
+                        <tr data-glue="glue-clear"><td class="num">1</td><td>ДСП антрацит SU (Кроноспан 0164) формат (2800*2070)</td><td class="norm"><span class="glue-chip glue-clear">Прозорий</span></td></tr>
+                        <tr data-glue="glue-clear"><td class="num">2</td><td>ДСП антрацит PE (Кроноспан 0164) формат (2800*2070)</td><td class="norm"><span class="glue-chip glue-clear">Прозорий</span></td></tr>
+                        <tr data-glue="glue-clear"><td class="num">3</td><td>ДСП антрацит Свісс Кроно U164 VL FSC 2800*2070</td><td class="norm"><span class="glue-chip glue-clear">Прозорий</span></td></tr>
+                        <tr data-glue="glue-white"><td class="num">4</td><td>ДСП ательє світле (4298 SU)</td><td class="norm"><span class="glue-chip glue-white">Білий</span></td></tr>
+                        <tr data-glue="glue-white"><td class="num">5</td><td>ДСП ательє темне (Кроноспан 4299 SU)</td><td class="norm"><span class="glue-chip glue-white">Білий</span></td></tr>
+                        <tr data-glue="glue-clear"><td class="num">6</td><td>ДСП базальт BS (Кроноспан 0166) формат (2800*2070)</td><td class="norm"><span class="glue-chip glue-clear">Прозорий</span></td></tr>
+                        <tr data-glue="glue-white"><td class="num">7</td><td>ДСП білий 6459 SM Біла Платина</td><td class="norm"><span class="glue-chip glue-white">Білий</span></td></tr>
+                        <tr data-glue="glue-white"><td class="num">8</td><td>ДСП білий бриліант SM8681 (Свиспан Біла Аляска) (2800*2070)</td><td class="norm"><span class="glue-chip glue-white">Білий</span></td></tr>
+                        <tr data-glue="glue-white"><td class="num">9</td><td>ДСП бук мексиканський PR (Кроноспан 8907) (Свиспан 0244) SE</td><td class="norm"><span class="glue-chip glue-white">Білий</span></td></tr>
+                        <tr data-glue="glue-clear"><td class="num">10</td><td>ДСП деліос кселіо 2337 BS 2800/2070</td><td class="norm"><span class="glue-chip glue-clear">Прозорий</span></td></tr>
+                        <tr data-glue="glue-white"><td class="num">11</td><td>ДСП дуб артізан (Кроноспан 5307 SN ) (Swiss krono 4225) 2800/2070</td><td class="norm"><span class="glue-chip glue-white">Білий</span></td></tr>
+                        <tr data-glue="glue-white"><td class="num">12</td><td>ДСП дуб Баварія PR (Кроноспан 0381 Бук Класичний)</td><td class="norm"><span class="glue-chip glue-white">Білий</span></td></tr>
+                        <tr data-glue="glue-white"><td class="num">13</td><td>ДСП дуб вотан (Кроноспан 5402) (Тахо СвиспанWL) (2800*2070 і 2750/1830)</td><td class="norm"><span class="glue-chip glue-white">Білий</span></td></tr>
+                        <tr data-glue="glue-clear"><td class="num">14</td><td>ДСП дуб евок прибережний (Кроноспан K365 PW ) 2800/2070</td><td class="norm"><span class="glue-chip glue-clear">Прозорий</span></td></tr>
+                        <tr data-glue="glue-white"><td class="num">15</td><td>ДСП дуб крафт золотий PW (Кроноспан К003) 2800/2070</td><td class="norm"><span class="glue-chip glue-white">Білий</span></td></tr>
+                        <tr data-glue="glue-white"><td class="num">16</td><td>ДСП дуб маувелла 2043 PW Кроноспан (PD3113 PU Вудеко) 2800x2070</td><td class="norm"><span class="glue-chip glue-white">Білий</span></td></tr>
+                        <tr data-glue="glue-white"><td class="num">17</td><td>ДСП дуб сонома (Кроноспан 3025 PR) (2800*2070 і 2750/1830)Дуб Вінтаж Світлий</td><td class="norm"><span class="glue-chip glue-white">Білий</span></td></tr>
+                        <tr data-glue="glue-clear"><td class="num">18</td><td>ДСП Зелена Алое Свісс Кроно U1003 VL FSC 2800x2070</td><td class="norm"><span class="glue-chip glue-clear">Прозорий</span></td></tr>
+                        <tr data-glue="glue-white"><td class="num">19</td><td>ДСП кашемір BS (Кроноспан 5981)</td><td class="norm"><span class="glue-chip glue-white">Білий</span></td></tr>
+                        <tr data-glue="glue-clear"><td class="num">20</td><td>ДСП мадагаскар (Свиспан WL) (5369 Нельсон Кроноспан SN )2750/1830</td><td class="norm"><span class="glue-chip glue-clear">Прозорий</span></td></tr>
+                        <tr data-glue="glue-white"><td class="num">21</td><td>ДСП піно ауреліо (Свиспан (сосна Хельга WL)(Кроноспан Y663 Сосна арктична SN)</td><td class="norm"><span class="glue-chip glue-white">Білий</span></td></tr>
+                        <tr data-glue="glue-white"><td class="num">22</td><td>ДСП сірий камінь PE (Кроноспан 0112) (2800*2070)</td><td class="norm"><span class="glue-chip glue-white">Білий</span></td></tr>
+                        <tr data-glue="glue-clear"><td class="num">23</td><td>ДСП сірий шифер SU ( Кроноспан 0171) формат (2800*2070)</td><td class="norm"><span class="glue-chip glue-clear">Прозорий</span></td></tr>
+                        <tr data-glue="glue-white"><td class="num">24</td><td>ДСП сосна андерсон. Фляйдер ( Кроноспан 3965 SN)</td><td class="norm"><span class="glue-chip glue-white">Білий</span></td></tr>
+                        <tr data-glue="glue-clear"><td class="num">25</td><td>ДСП Теракота (цегляний) Свісс Кроно U 4436 VL FSC 2800x2070</td><td class="norm"><span class="glue-chip glue-clear">Прозорий</span></td></tr>
+                        <tr data-glue="glue-clear"><td class="num">26</td><td>ДСП Тоффі Свісс Кроно 3188 VL 2800x2070 FSC</td><td class="norm"><span class="glue-chip glue-clear">Прозорий</span></td></tr>
+                        <tr data-glue="glue-clear"><td class="num">27</td><td>ДСП чорна гладка SU (Кроноспан 0190)</td><td class="norm"><span class="glue-chip glue-clear">Прозорий</span></td></tr>
+                        <tr data-glue="glue-clear"><td class="num">28</td><td>ДСП чорний (Кроноспан 0190 PE)</td><td class="norm"><span class="glue-chip glue-clear">Прозорий</span></td></tr>
+                    </tbody>
+                </table>
+                <div id="glueEmpty" class="infobar info" style="display:none;"><div class="ib-icon">i</div><div>Нічого не знайдено.</div></div>
+                <div class="doc-date">Дані від 11.06.2026</div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<script>
+    // ===== Вкладки =====
+    const navItems = document.querySelectorAll('.nav-item');
+    function openPage(id) {
+        navItems.forEach(b => b.classList.toggle('active', b.dataset.page === id));
+        document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + id));
+        try { localStorage.setItem('nishiTab', id); } catch (e) {}
+    }
+    navItems.forEach(b => b.addEventListener('click', () => openPage(b.dataset.page)));
+    try { const t = localStorage.getItem('nishiTab'); if (t && document.getElementById('page-' + t)) openPage(t); } catch (e) {}
+
+    // Перемикач Lutz / Jysk
+    document.querySelectorAll('#packSeg button').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#packSeg button').forEach(b => b.classList.toggle('active', b === btn));
+            document.querySelectorAll('.pack-table').forEach(t => t.style.display = t.dataset.client === btn.dataset.client ? '' : 'none');
+        });
+    });
+
+    // ===== Калькулятор =====
+    const totalSizeInput = document.getElementById('totalSize');
+    const offsetLeftInput = document.getElementById('offsetLeft');
+    const offsetRightInput = document.getElementById('offsetRight');
+    const dividerCountInput = document.getElementById('dividerCount');
+    const baseThicknessInput = document.getElementById('baseThickness');
+    const individualContainer = document.getElementById('individualDividersContainer');
+    const nichesContainer = document.getElementById('individualNichesContainer');
+    const schemaContainer = document.getElementById('schema');
+    const errorMsg = document.getElementById('error');
+    const roundingResults = document.getElementById('roundingResults');
+    const roundingVariants = document.getElementById('roundingVariants');
+
+    // Стан ніш: { mode: 'auto'|'fixed', val: число }
+    let userNicheSettings = {};
+
+    [totalSizeInput, offsetLeftInput, offsetRightInput, dividerCountInput, baseThicknessInput].forEach(input => {
+        input.addEventListener('input', updateCalculator);
+    });
+
+    document.querySelectorAll('input[name="thickMode"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            const each = e.target.value === 'each';
+            baseThicknessInput.disabled = each;
+            individualContainer.classList.toggle('disabled', !each);
+            updateCalculator();
+        });
+    });
+
+    function updateCalculator() {
+        const totalSize = parseFloat(totalSizeInput.value) || 0;
+        const offsetLeft = parseFloat(offsetLeftInput.value) || 0;
+        const offsetRight = parseFloat(offsetRightInput.value) || 0;
+        const count = Math.max(0, parseInt(dividerCountInput.value) || 0);
+        const sectionCount = count + 1;
+
+        const isIndividualDivider = document.querySelector('input[name="thickMode"]:checked')?.value === 'each';
+
+        renderIndividualInputs(count);
+        renderNicheInputs(sectionCount);
+
+        let dividersThickness = [];
+        let totalDividersWidth = 0;
+        for (let i = 0; i < count; i++) {
+            const thickness = isIndividualDivider
+                ? (parseFloat(document.getElementById(`thick_${i}`)?.value) || 0)
+                : (parseFloat(baseThicknessInput.value) || 0);
+            dividersThickness.push(thickness);
+            totalDividersWidth += thickness;
+        }
+
+        let totalFixedNichesWidth = 0;
+        let autoNichesCount = 0;
+        let nichesConfig = [];
+
+        for (let i = 0; i < sectionCount; i++) {
+            const saved = userNicheSettings[i] || { mode: 'auto', val: 0 };
+            if (saved.mode === 'fixed') {
+                totalFixedNichesWidth += saved.val;
+                nichesConfig.push({ type: 'fixed', width: saved.val });
+            } else {
+                autoNichesCount++;
+                nichesConfig.push({ type: 'auto', width: 0 });
+            }
+        }
+
+        const totalOffsets = offsetLeft + offsetRight;
+        const occupiedSpace = totalOffsets + totalDividersWidth + totalFixedNichesWidth;
+        const availableSpaceForAuto = totalSize - occupiedSpace;
+
+        if (totalSize <= 0 || (autoNichesCount > 0 && availableSpaceForAuto < 0) || (autoNichesCount === 0 && Math.abs(totalSize - occupiedSpace) > 0.5)) {
+            errorMsg.style.display = 'flex';
+            schemaContainer.innerHTML = '';
+            roundingResults.style.display = 'none';
+            return;
+        } else {
+            errorMsg.style.display = 'none';
+        }
+
+        const autoNicheWidth = autoNichesCount > 0 ? (availableSpaceForAuto / autoNichesCount) : 0;
+        nichesConfig = nichesConfig.map(n => n.type === 'auto' ? { ...n, width: autoNicheWidth } : n);
+
+        updateNichePlaceholders(nichesConfig);
+        renderSchema(totalSize, offsetLeft, offsetRight, dividersThickness, nichesConfig);
+
+        if (autoNichesCount > 0) {
+            calculateNearestWholeSizes(totalSize, occupiedSpace, autoNichesCount);
+        } else {
+            roundingResults.style.display = 'none';
+        }
+    }
+
+    function updateNichePlaceholders(nichesConfig) {
+        nichesConfig.forEach((niche, i) => {
+            if (niche.type !== 'auto') return;
+            const input = document.getElementById(`niche_val_${i}`);
+            const status = document.getElementById(`niche_status_${i}`);
+            if (input) input.placeholder = `${(+niche.width.toFixed(1))} мм`;
+            if (status) status.textContent = 'Авто';
+        });
+    }
+
+    function renderIndividualInputs(count) {
+        const currentInputs = individualContainer.children.length;
+        if (currentInputs === count) return;
+
+        const savedValues = [];
+        for (let i = 0; i < currentInputs; i++) {
+            savedValues.push(document.getElementById(`thick_${i}`)?.value);
+        }
+
+        individualContainer.innerHTML = '';
+        for (let i = 0; i < count; i++) {
+            const div = document.createElement('div');
+            const val = savedValues[i] || baseThicknessInput.value || 16;
+            div.innerHTML = `
+                <label>№${i+1}, мм</label>
+                <input type="number" id="thick_${i}" value="${val}" min="0">
+            `;
+            div.querySelector('input').addEventListener('input', updateCalculator);
+            individualContainer.appendChild(div);
+        }
+    }
+
+    function renderNicheInputs(count) {
+        const currentInputs = nichesContainer.children.length;
+        if (currentInputs === count) return;
+
+        nichesContainer.innerHTML = '';
+        for (let i = 0; i < count; i++) {
+            const div = document.createElement('div');
+            div.className = 'niche-input-card';
+
+            const saved = userNicheSettings[i] || { mode: 'auto', val: 0 };
+            const isFixed = saved.mode === 'fixed';
+
+            div.innerHTML = `
+                <label>Ніша ${i+1}</label>
+                <div class="niche-input-wrap">
+                    <input type="number" id="niche_val_${i}" min="1"
+                           value="${isFixed ? saved.val : ''}" placeholder="авто">
+                    <button type="button" class="niche-reset-btn" id="niche_reset_${i}"
+                            style="display:${isFixed ? 'block' : 'none'};" title="Скинути на авто">✕</button>
+                </div>
+                <span class="niche-status ${isFixed ? 'is-fixed' : ''}" id="niche_status_${i}">${isFixed ? 'Фіксована' : 'Авто'}</span>
+            `;
+
+            const input = div.querySelector('input');
+            const resetBtn = div.querySelector('.niche-reset-btn');
+            const status = div.querySelector('.niche-status');
+
+            input.addEventListener('input', () => {
+                if (input.value.trim() === '') {
+                    userNicheSettings[i] = { mode: 'auto', val: 0 };
+                    resetBtn.style.display = 'none';
+                    status.textContent = 'Авто';
+                    status.classList.remove('is-fixed');
+                } else {
+                    userNicheSettings[i] = { mode: 'fixed', val: parseFloat(input.value) || 0 };
+                    resetBtn.style.display = 'block';
+                    status.textContent = 'Фіксована';
+                    status.classList.add('is-fixed');
+                }
+                updateCalculator();
+            });
+
+            resetBtn.addEventListener('click', () => {
+                input.value = '';
+                userNicheSettings[i] = { mode: 'auto', val: 0 };
+                resetBtn.style.display = 'none';
+                status.textContent = 'Авто';
+                status.classList.remove('is-fixed');
+                updateCalculator();
+            });
+
+            nichesContainer.appendChild(div);
+        }
+    }
+
+    function renderSchema(total, left, right, dividers, nichesConfig) {
+        schemaContainer.innerHTML = '';
+
+        function createBlock(width, className, text, subtext = '') {
+            if (width <= 0) return null;
+            const block = document.createElement('div');
+            block.className = className;
+            block.style.width = `${(width / total) * 100}%`;
+            if (className.includes('section')) {
+                block.innerHTML = `<div>${text}</div><div class="dimension-line">${subtext} мм</div>`;
+            } else {
+                block.innerHTML = text ? `<span>${text}</span>` : '';
+                block.title = `${subtext}: ${width} мм`;
+            }
+            return block;
+        }
+        const add = b => { if (b) schemaContainer.appendChild(b); };
+
+        if (left > 0) add(createBlock(left, 'edge-offset', 'Відступ', 'Лівий відступ'));
+
+        for (let i = 0; i < nichesConfig.length; i++) {
+            const niche = nichesConfig[i];
+            const isFixed = niche.type === 'fixed';
+            add(createBlock(niche.width, isFixed ? 'section fixed-mode' : 'section',
+                isFixed ? `Ніша ${i+1} 🔒` : `Ніша ${i+1}`, (+niche.width.toFixed(1))));
+            if (i < dividers.length) add(createBlock(dividers[i], 'divider-bar', '', `Розділювач №${i+1}`));
+        }
+
+        if (right > 0) add(createBlock(right, 'edge-offset', 'Відступ', 'Правий відступ'));
+    }
+
+    function calculateNearestWholeSizes(currentTotal, occupiedSpace, autoNichesCount) {
+        const currentSectionWidth = (currentTotal - occupiedSpace) / autoNichesCount;
+        roundingResults.style.display = 'block';
+
+        if (Math.abs(currentSectionWidth - Math.round(currentSectionWidth)) < 1e-9) {
+            roundingVariants.innerHTML = `
+                <div class="infobar success" style="flex:1;margin:0;">
+                    <div class="ib-icon">✓</div>
+                    <div>Автоматичні ніші вже мають цілий розмір: по <b>${Math.round(currentSectionWidth)} мм</b>.</div>
+                </div>`;
+            return;
+        }
+
+        const nicheLower = Math.floor(currentSectionWidth);
+        const nicheHigher = Math.ceil(currentSectionWidth);
+        const fmt = n => +n.toFixed(2);
+        const totalLower = fmt(nicheLower * autoNichesCount + occupiedSpace);
+        const totalHigher = fmt(nicheHigher * autoNichesCount + occupiedSpace);
+
+        let html = '';
+        if (nicheLower > 0) {
+            html += `
+                <div class="rv">
+                    <div class="rv-title">В меншу сторону</div>
+                    <div>Загальний розмір має бути:</div>
+                    <div class="rv-big lower">${totalLower} мм</div>
+                    <small>Авто-ніші стануть по ${nicheLower} мм</small>
+                </div>`;
+        }
+        html += `
+            <div class="rv">
+                <div class="rv-title">В більшу сторону</div>
+                <div>Загальний розмір має бути:</div>
+                <div class="rv-big higher">${totalHigher} мм</div>
+                <small>Авто-ніші стануть по ${nicheHigher} мм</small>
+            </div>`;
+        roundingVariants.innerHTML = html;
+    }
+
+    // ===== Клей-розплав: пошук і фільтр =====
+    (function () {
+        const search = document.getElementById('glueSearch');
+        const rows = document.querySelectorAll('#glueTable tbody tr');
+        const empty = document.getElementById('glueEmpty');
+        let filter = 'all';
+        const norm = t => t.toLowerCase().replace(/\s+/g, ' ');
+        function apply() {
+            const q = norm(search.value.trim());
+            let shown = 0;
+            rows.forEach(r => {
+                const ok = (filter === 'all' || r.dataset.glue === filter) && (!q || norm(r.cells[1].textContent).includes(q));
+                r.classList.toggle('hidden-row', !ok);
+                if (ok) shown++;
+            });
+            document.getElementById('glueTable').classList.toggle('all-hidden', shown === 0);
+            empty.style.display = shown === 0 ? 'flex' : 'none';
+        }
+        search.addEventListener('input', apply);
+        document.querySelectorAll('#glueSeg button').forEach(b => b.addEventListener('click', () => {
+            document.querySelectorAll('#glueSeg button').forEach(x => x.classList.toggle('active', x === b));
+            filter = b.dataset.f; apply();
+        }));
+    })();
+
+    updateCalculator();
+</script>
+
+</body>
+</html>
