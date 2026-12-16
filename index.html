@@ -1133,7 +1133,7 @@
     //   side: 'corner' — кутики на 4 кутах (товщина додається і до Д, і до Ш)
     //   side: 'short'  — коротка сторона: деталь = (Ш + все, що всередині) × В, додає до Д
     //   side: 'long'   — довга сторона:  деталь = (Д + все, що всередині) × В, додає до Ш
-    // gap — зазор між закладними і пачкою (внутрішній розмір для постачальника)
+    // gap — зазор між закладними і пачкою СУМАРНО (не на сторону), мм
     // order — порядок рядків у таблиці та в Excel
     const PROT_TYPES = [
         {
@@ -1278,15 +1278,16 @@
             const add = dir === 'L' ? c.addL : c.addW, total = dir === 'L' ? c.pack.L : c.pack.W;
             const each = outward.map(l => l.t).join(' + ');
             const v = dir === 'L' ? 'Д' : 'Ш';
+            const half = String(type.gap / 2).replace('.', ',');
             return `<div class="ch-row">
                 <div class="ch-name">${dir === 'L' ? 'Довжина' : 'Ширина'}</div>
                 <div>
                     <div class="ch-bar">
-                        <div class="ch-gap" title="зазор">${type.gap}</div>${left}
+                        <div class="ch-gap" title="зазор ${half} мм з цього боку">${half}</div>${left}
                         <div class="ch-core">${v}</div>
-                        ${right}<div class="ch-gap" title="зазор">${type.gap}</div>
+                        ${right}<div class="ch-gap" title="зазор ${half} мм з цього боку">${half}</div>
                     </div>
-                    <div class="ch-expl">${v} + 2×(${each}) = ${v} + ${add}, &nbsp;+ зазор ${type.gap}</div>
+                    <div class="ch-expl">${v} + 2×(${each}) = ${v} + ${add}, &nbsp;+ зазор ${type.gap} сумарно (по ${half} на сторону)</div>
                 </div>
                 <div class="ch-res">
                     <div class="ch-f"><span class="ch-dim">закладні</span> <b>${v} + ${add}</b></div>
@@ -1351,7 +1352,7 @@
                             <p class="card-title">Пачка габарити</p>
                             <p class="card-desc">Внутрішній розмір упаковки для постачальника</p>
                             <div class="pack-formula">Д + ${c.pack.L} <span>×</span> Ш + ${c.pack.W} <span>×</span> В</div>
-                            <p class="card-desc" style="margin:8px 0 0">= закладні (Д + ${c.addL} × Ш + ${c.addW}) + зазор ${t.gap} мм</p>
+                            <p class="card-desc" style="margin:8px 0 0">= закладні (Д + ${c.addL} × Ш + ${c.addW}) + зазор ${t.gap} мм сумарно</p>
                         </div>
                         <div class="card">
                             <p class="card-title">Копіювати в Excel</p>
@@ -1372,7 +1373,7 @@
                             <p class="card-desc">Наведіть на елемент, щоб підсвітити його</p>
                             <ul class="legend" id="protLegend">${legend.map(p => {
                                 const [m, side] = p.k.split('|');
-                                const sub = m === 'box' ? `внутрішній розмір = закладні + ${t.gap} мм` : SIDE_NAME[side];
+                                const sub = m === 'box' ? `внутрішній розмір = закладні + ${t.gap} мм (сумарно)` : SIDE_NAME[side];
                                 return `<li data-k="${p.k}"><span class="lg-num">${p.n}</span><span class="lg-sw" style="background:${PROT_MATERIALS[m].color}"></span><span><span class="lg-name">${PROT_MATERIALS[m].name}</span><br><span class="lg-where">${sub}</span></span></li>`;
                             }).join('')}<li class="static"><span class="lg-num" style="visibility:hidden">0</span><span class="lg-sw" style="background:var(--m-product)"></span><span><span class="lg-name">Деталі</span><br><span class="lg-where">Д × Ш × В</span></span></li></ul>
                         </div>
