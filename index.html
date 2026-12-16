@@ -387,6 +387,66 @@
     .glue-chip.glue-clear { background: transparent; color: var(--text-2); border-style: dashed; }
     #glueTable td.norm { width: 160px; }
 
+    /* ===== Захист упаковки ===== */
+    :root {
+        --m-hdf: #f0a04b; --m-honey: #39c6e0; --m-corner: #3a3a3a; --m-box: #8d6e63; --m-product: #b6f06a; --m-foam: #f2d65c; --m-film: #b9a3f0;
+        --m-product-text: #24410a;
+    }
+    @media (prefers-color-scheme: dark) {
+        :root { --m-corner: #d0d0d0; --m-product: #6f9e36; --m-product-text: #f1ffe0; }
+    }
+    .type-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin-bottom: 16px; }
+    .type-card {
+        text-align: left; font: inherit; color: var(--text); cursor: pointer;
+        background: var(--card); border: 1px solid var(--stroke); border-radius: 7px; padding: 12px 14px;
+        display: flex; gap: 12px; align-items: center; position: relative;
+    }
+    .type-card:hover { background: var(--card-2); }
+    .type-card.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .type-card .tc-mini { width: 54px; height: 32px; flex-shrink: 0; }
+    .type-card .tc-name { font-weight: 600; }
+    .type-card .tc-sub { font-size: 12px; color: var(--text-2); }
+    .type-card .tc-draft { position: absolute; top: 6px; right: 8px; font-size: 10px; font-weight: 600; color: var(--text-3); }
+
+    .prot-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 12px; align-items: start; }
+    .prot-schema-card { padding: 12px; }
+    .prot-schema-card svg { width: 100%; height: auto; display: block; }
+    .view-switch { margin-bottom: 8px; }
+
+    .el { transition: opacity .15s; cursor: pointer; }
+    .prot-svg.dim .el { opacity: 0.18; }
+    .prot-svg.dim .el.hl { opacity: 1; }
+    .callout circle { fill: var(--card); stroke: var(--text); stroke-width: 1.2; }
+    .callout text { font: 600 15px "Segoe UI", sans-serif; fill: var(--text); text-anchor: middle; dominant-baseline: central; }
+    .callout line { stroke: var(--text-2); stroke-width: 1; }
+    .prot-svg.dim .callout { opacity: 0.25; }
+    .prot-svg.dim .callout.hl { opacity: 1; }
+    .dim-text { font: 12px "Segoe UI", sans-serif; fill: var(--text-2); text-anchor: middle; }
+    .dim-line { stroke: var(--text-3); stroke-width: 1; }
+
+    .legend { list-style: none; margin: 0; padding: 0; }
+    .legend li {
+        display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 5px; cursor: pointer;
+    }
+    .legend li:hover, .legend li.hl { background: var(--nav-hover); }
+    .legend .lg-num {
+        width: 20px; height: 20px; border-radius: 50%; border: 1.2px solid var(--text);
+        display: grid; place-items: center; font-size: 11px; font-weight: 600; flex-shrink: 0;
+    }
+    .legend .lg-sw { width: 22px; height: 14px; border-radius: 3px; flex-shrink: 0; border: 1px solid var(--stroke-strong); }
+    .legend .lg-name { font-weight: 600; }
+    .legend .lg-where { font-size: 12px; color: var(--text-2); }
+
+    .stat-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .stat-tile { background: var(--card-2); border: 1px solid var(--stroke); border-radius: 6px; padding: 10px 12px; }
+    .stat-tile .st-label { font-size: 12px; color: var(--text-2); }
+    .stat-tile .st-val { font: 600 22px "Segoe UI Variable Display", "Segoe UI", sans-serif; }
+    .empty-state { text-align: center; padding: 48px 16px; color: var(--text-2); }
+    .empty-state svg { width: 64px; height: 64px; opacity: .5; margin-bottom: 8px; }
+    .placeholder { color: var(--text-3); }
+
+    @media (max-width: 1100px) { .prot-layout { grid-template-columns: 1fr; } }
+
     /* ===== Адаптив ===== */
     @media (max-width: 900px) {
         body { padding: 0; }
@@ -437,6 +497,10 @@
             <button class="nav-item" data-page="soft">
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 13.5V5a2.5 2.5 0 0 1 2.5-2.5h7.5"/><path d="M6 13.5V6.5a1 1 0 0 1 1-1h6"/></svg>
                 Кромка на софт
+            </button>
+            <button class="nav-item" data-page="protect">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 1.5l5.5 2v4.2c0 3.2-2.3 5.6-5.5 6.8-3.2-1.2-5.5-3.6-5.5-6.8V3.5z"/><path d="M5.5 8l1.8 1.8L10.8 6.3"/></svg>
+                Захист упаковки
             </button>
         </nav>
 
@@ -679,6 +743,15 @@
                 </table>
                 <div id="glueEmpty" class="infobar info" style="display:none;"><div class="ib-icon">i</div><div>Нічого не знайдено.</div></div>
                 <div class="doc-date">Дані від 11.06.2026</div>
+            </section>
+
+            <!-- ================= ЗАХИСТ УПАКОВКИ ================= -->
+            <section class="page" id="page-protect">
+                <h1 class="page-title">Принцип захисту упаковки</h1>
+
+                <div class="type-cards" id="protTypeCards"></div>
+
+                <div id="protBody"></div>
             </section>
 
         </main>
@@ -976,6 +1049,220 @@
             document.querySelectorAll('#glueSeg button').forEach(x => x.classList.toggle('active', x === b));
             filter = b.dataset.f; apply();
         }));
+    })();
+
+    // ===== Захист упаковки =====
+    // Матеріали (колір + назва). Додавайте нові сюди.
+    const PROT_MATERIALS = {
+        box:     { name: 'Зовнішня упаковка',  color: 'var(--m-box)' },
+        hdf:     { name: 'ХДФ 3 мм',           color: 'var(--m-hdf)' },
+        honey:   { name: 'Сотовий картон 32 мм', color: 'var(--m-honey)' },
+        corner:  { name: 'Картонний кутик',    color: 'var(--m-corner)' },
+        foam:    { name: 'Пінопласт',          color: 'var(--m-foam)' },
+        film:    { name: 'Плівка',             color: 'var(--m-film)' },
+    };
+
+    // Типи захисту. Шари перелічуються ЗЗОВНІ ВСЕРЕДИНУ.
+    //   long  — шари вздовж довгих сторін (зверху і знизу на схемі)
+    //   short — шари на коротких сторонах (зліва і справа)
+    //   t     — товщина, мм (на схемі товщини збільшені для наочності)
+    //   corners — картонні кутики на кутах деталей
+    //   items — комплектація на одну пачку (розмір / к-сть можна лишити '')
+    const PROT_TYPES = [
+        {
+            id: 't1', name: 'Тип 1', sub: 'Сотовий 32 мм + ХДФ',
+            allowance: { length: '−85 мм', width: '−15 мм' },
+            long:  [ { m: 'hdf', t: 3, where: 'довга сторона' } ],
+            short: [ { m: 'honey', t: 32, where: 'коротка сторона' }, { m: 'hdf', t: 3, where: 'коротка сторона' } ],
+            corners: { m: 'corner', leg: 120, where: 'кути пачки' },
+            items: [
+                { m: 'hdf',    where: 'довга сторона',   size: '', qty: 2 },
+                { m: 'hdf',    where: 'коротка сторона', size: '', qty: 2 },
+                { m: 'honey',  where: 'коротка сторона', size: '', qty: 2 },
+                { m: 'corner', where: 'кути',            size: '', qty: 4 },
+            ],
+            note: '',
+        },
+        { id: 't2', name: 'Тип 2', sub: 'дані згодом', draft: true },
+        { id: 't3', name: 'Тип 3', sub: 'дані згодом', draft: true },
+    ];
+
+    (function () {
+        const cards = document.getElementById('protTypeCards');
+        const body = document.getElementById('protBody');
+        let current = PROT_TYPES[0].id;
+        try { const v = localStorage.getItem('protType'); if (PROT_TYPES.some(t => t.id === v)) current = v; } catch (e) {}
+
+        const vis = t => Math.max(7, Math.round(6 + t * 0.9));   // візуальна товщина шару, px
+
+        // Побудова схеми «вид зверху»
+        function buildSchema(type, mini) {
+            const W = 1000, H = 500, pad = mini ? 10 : 56;
+            const ox = pad, oy = pad, ow = W - pad * 2, oh = H - pad * 2;
+            const parts = [];   // {key, svg, cx, cy}  — cx/cy точка для виноски
+            const keyOf = (m, where) => m + '|' + where;
+            let svg = '';
+            const rect = (x, y, w, h, m, where) => {
+                const k = keyOf(m, where);
+                svg += `<rect class="el" data-k="${k}" x="${x}" y="${y}" width="${w}" height="${h}" fill="${PROT_MATERIALS[m].color}" stroke="var(--card)" stroke-width="${mini ? 0.5 : 1}"/>`;
+                parts.push({ k, cx: x + w / 2, cy: y + h / 2 });
+            };
+
+            // Зовнішня упаковка (рамка)
+            const boxT = mini ? 4 : 6;
+            rect(ox, oy, ow, oh, 'box', 'обгортка');
+            let ix = ox + boxT, iy = oy + boxT, iw = ow - boxT * 2, ih = oh - boxT * 2;
+
+            // Короткі сторони (зліва / справа) — на всю висоту між довгими
+            // Довгі сторони (зверху / знизу) — на всю довжину
+            const longT = (type.long || []).reduce((a, l) => a + vis(l.t), 0);
+            let lx = ix, rx = ix + iw;
+            const shortTop = iy + longT, shortH = ih - longT * 2;
+            (type.short || []).forEach(l => {
+                const w = vis(l.t);
+                rect(lx, shortTop, w, shortH, l.m, l.where);
+                rect(rx - w, shortTop, w, shortH, l.m, l.where);
+                lx += w; rx -= w;
+            });
+            let ty = iy, by = iy + ih;
+            (type.long || []).forEach(l => {
+                const h = vis(l.t);
+                rect(ix, ty, iw, h, l.m, l.where);
+                rect(ix, by - h, iw, h, l.m, l.where);
+                ty += h; by -= h;
+            });
+
+            // Деталі
+            const px = lx, py = ty, pw = rx - lx, ph = by - ty;
+            svg += `<rect class="el" data-k="product" x="${px}" y="${py}" width="${pw}" height="${ph}" fill="var(--m-product)"/>`;
+            if (!mini) svg += `<text x="${px + pw / 2}" y="${py + ph / 2}" text-anchor="middle" dominant-baseline="central" style="font:600 26px 'Segoe UI',sans-serif;fill:var(--m-product-text)">Деталі</text>`;
+
+            // Кутики
+            if (type.corners) {
+                const c = type.corners, k = keyOf(c.m, c.where);
+                const leg = mini ? 12 : c.leg, th = mini ? 2 : 5;
+                const L = (x, y, sx, sy) =>
+                    `<path class="el" data-k="${k}" d="M${x} ${y + sy * leg} V${y} H${x + sx * leg}" fill="none" stroke="${PROT_MATERIALS[c.m].color}" stroke-width="${th}" stroke-linejoin="miter"/>`;
+                const o = th / 2;
+                svg += L(px + o, py + o, 1, 1) + L(px + pw - o, py + o, -1, 1) + L(px + o, py + ph - o, 1, -1) + L(px + pw - o, py + ph - o, -1, -1);
+                parts.push({ k, cx: px + o, cy: py + o });
+            }
+
+            if (mini) return `<svg class="tc-mini" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${svg}</svg>`;
+
+            // Виноски з номерами — одна на кожен унікальний елемент
+            const legend = [];
+            const seen = new Set();
+            const occ = {};
+            parts.forEach(p => { (occ[p.k] = occ[p.k] || []).push(p); });
+            parts.forEach(p => { if (!seen.has(p.k)) { seen.add(p.k); legend.push(p); } });
+            // шари, що стоять поруч (одна сторона), розводимо на ліву/праву копію
+            let sideFlip = 0;
+            legend.forEach((p, i) => {
+                const list = occ[p.k];
+                if (list.length === 2 && (p.k.includes('коротка'))) {
+                    const pick = list[sideFlip++ % 2];
+                    p.cx = pick.cx; p.cy = pick.cy;
+                }
+            });
+            let callouts = '';
+            legend.forEach((p, i) => {
+                const n = i + 1;
+                // винесення назовні: вгору для верхньої половини, вниз — для нижньої
+                const above = p.cy < H / 2;
+                let tx = p.cx, tyy = above ? 24 : H - 24;
+                if (Math.abs(p.cx - W / 2) < 5 && p.k.startsWith('box')) tx = W * 0.72;
+                if (p.k.startsWith('box')) { tyy = 24; tx = W - 30; }
+                const sx = p.k.startsWith('box') ? ox + ow - 2 : p.cx;
+                const sy = p.k.startsWith('box') ? oy + 2 : p.cy;
+                callouts += `<g class="callout" data-k="${p.k}"><line x1="${sx}" y1="${sy}" x2="${tx}" y2="${tyy}"/><circle cx="${tx}" cy="${tyy}" r="14"/><text x="${tx}" y="${tyy}">${n}</text></g>`;
+                p.n = n;
+            });
+
+            return {
+                svg: `<svg class="prot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Схема пакування ${type.name}">${svg}${callouts}</svg>`,
+                legend,
+            };
+        }
+
+        function renderCards() {
+            cards.innerHTML = PROT_TYPES.map(t => `
+                <button class="type-card ${t.id === current ? 'active' : ''}" data-id="${t.id}">
+                    ${t.draft ? '<svg class="tc-mini" viewBox="0 0 54 32"><rect x="1" y="1" width="52" height="30" rx="3" fill="none" stroke="var(--text-3)" stroke-dasharray="3 3"/></svg>' : buildSchema(t, true)}
+                    <span><span class="tc-name">${t.name}</span><br><span class="tc-sub">${t.sub}</span></span>
+                    ${t.draft ? '<span class="tc-draft">ЧЕРНЕТКА</span>' : ''}
+                </button>`).join('');
+            cards.querySelectorAll('.type-card').forEach(b => b.addEventListener('click', () => {
+                current = b.dataset.id;
+                try { localStorage.setItem('protType', current); } catch (e) {}
+                renderCards(); renderBody();
+            }));
+        }
+
+        function renderBody() {
+            const t = PROT_TYPES.find(x => x.id === current);
+            if (t.draft) {
+                body.innerHTML = `<div class="card empty-state">
+                    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="16" width="48" height="32" rx="3" stroke-dasharray="5 4"/><path d="M32 26v12M26 32h12"/></svg>
+                    <div style="font-weight:600;color:var(--text)">${t.name}: дані ще не внесені</div>
+                    <div>Схема з'явиться, щойно буде описано шари захисту.</div></div>`;
+                return;
+            }
+            const { svg, legend } = buildSchema(t, false);
+            const mat = k => PROT_MATERIALS[k.split('|')[0]];
+            const legendHtml = legend.map(p => {
+                const [m, where] = p.k.split('|');
+                return `<li data-k="${p.k}"><span class="lg-num">${p.n}</span><span class="lg-sw" style="background:${PROT_MATERIALS[m].color}"></span>
+                        <span><span class="lg-name">${PROT_MATERIALS[m].name}</span><br><span class="lg-where">${where}</span></span></li>`;
+            }).join('') + `<li data-k="product"><span class="lg-num" style="visibility:hidden">0</span><span class="lg-sw" style="background:var(--m-product)"></span><span><span class="lg-name">Деталі</span></span></li>`;
+
+            const rows = (t.items || []).map((it, i) => `<tr data-k="${it.m}|${it.where}">
+                <td class="num">${i + 1}</td><td>${PROT_MATERIALS[it.m].name}<span class="alt">${it.where}</span></td>
+                <td>${it.size || '<span class="placeholder">—</span>'}</td><td class="norm">${it.qty !== '' && it.qty != null ? it.qty + ' шт.' : '<span class="placeholder">—</span>'}</td></tr>`).join('');
+
+            body.innerHTML = `
+                <div class="prot-layout">
+                    <div>
+                        <div class="card prot-schema-card">${svg}</div>
+                        <h2 class="page-subtitle">Комплектація на одну пачку</h2>
+                        <table class="info" id="protItems">
+                            <thead><tr><th></th><th>Матеріал</th><th>Розмір</th><th>Кількість</th></tr></thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                        ${t.note ? `<div class="infobar info"><div class="ib-icon">i</div><div>${t.note}</div></div>` : ''}
+                    </div>
+                    <div>
+                        <div class="card">
+                            <p class="card-title">Склад захисту</p>
+                            <p class="card-desc">Наведіть на елемент, щоб підсвітити його на схемі</p>
+                            <ul class="legend" id="protLegend">${legendHtml}</ul>
+                        </div>
+                        <div class="card">
+                            <p class="card-title">Внутрішній габарит пачки</p>
+                            <p class="card-desc">відносно деталей</p>
+                            <div class="stat-tiles">
+                                <div class="stat-tile"><div class="st-label">Довжина</div><div class="st-val">${t.allowance?.length || '—'}</div></div>
+                                <div class="stat-tile"><div class="st-label">Ширина</div><div class="st-val">${t.allowance?.width || '—'}</div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+
+            // Підсвітка: схема ↔ легенда ↔ таблиця
+            const svgEl = body.querySelector('.prot-svg');
+            const hl = k => {
+                svgEl.classList.toggle('dim', !!k);
+                svgEl.querySelectorAll('.el, .callout').forEach(e => e.classList.toggle('hl', e.dataset.k === k));
+                body.querySelectorAll('#protLegend li').forEach(e => e.classList.toggle('hl', e.dataset.k === k));
+                body.querySelectorAll('#protItems tbody tr').forEach(e => e.style.background = (k && e.dataset.k === k) ? 'var(--nav-hover)' : '');
+            };
+            body.querySelectorAll('[data-k]').forEach(e => {
+                e.addEventListener('mouseenter', () => hl(e.dataset.k));
+                e.addEventListener('mouseleave', () => hl(null));
+            });
+        }
+
+        renderCards(); renderBody();
     })();
 
     updateCalculator();
