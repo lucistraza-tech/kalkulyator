@@ -1211,7 +1211,7 @@
             };
             // пачка + зазор
             const boxT = mini ? 3 : 5, gapV = mini ? 2 : 6;
-            rect(ox, oy, ow, oh, 'box|box', 'box');
+            svg += `<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="${PROT_MATERIALS.box.color}"/>`;
             svg += `<rect x="${ox + boxT}" y="${oy + boxT}" width="${ow - boxT * 2}" height="${oh - boxT * 2}" fill="var(--card)"/>`;
             let x0 = ox + boxT + gapV, y0 = oy + boxT + gapV, x1 = ox + ow - boxT - gapV, y1 = oy + oh - boxT - gapV;
 
@@ -1256,8 +1256,10 @@
             const ord = type.order || [];
             legend.sort((a, b) => (a.k === 'box|box' ? -1 : (ord.indexOf(a.k) + 1 || 99)) - (b.k === 'box|box' ? -1 : (ord.indexOf(b.k) + 1 || 99)));
             let callouts = '';
+            const boxIdx = legend.findIndex(p => p.k === 'box|box');
+            if (boxIdx >= 0) legend.splice(boxIdx, 1);
             legend.forEach((p, i) => {
-                const isBox = p.k === 'box|box', n = isBox ? 'П' : i;
+                const isBox = false, n = i + 1;
                 let tx = p.cx, ty = p.cy < H / 2 ? 24 : H - 24;
                 const sx = isBox ? ox + ow - 2 : p.cx, sy = isBox ? oy + 2 : p.cy;
                 if (isBox) { ty = 24; tx = W - 30; }
@@ -1350,7 +1352,7 @@
                     <div>
                         <div class="card pack-card">
                             <p class="card-title">Пачка габарити</p>
-                            <p class="card-desc">Внутрішній розмір упаковки для постачальника</p>
+                            <p class="card-desc">Внутрішній розмір упаковки</p>
                             <div class="pack-formula">Д + ${c.pack.L} <span>×</span> Ш + ${c.pack.W} <span>×</span> В</div>
                             <p class="card-desc" style="margin:8px 0 0">= закладні (Д + ${c.addL} × Ш + ${c.addW}) + зазор ${t.gap} мм сумарно</p>
                         </div>
