@@ -513,6 +513,10 @@
     table.xl tr.ref td { background: var(--info-bg); color: var(--accent); text-align: center; font-weight: 700; }
     @media (max-width: 700px) { .ch-row { grid-template-columns: 1fr; } }
 
+    .carton-seg { margin: 6px 0 0; display: flex; }
+    .carton-seg span { flex: 1; text-align: center; padding: 6px 14px; border-radius: 4px; color: var(--text-3); }
+    .carton-seg span.active { background: var(--accent); color: var(--accent-text); font-weight: 600; }
+
     /* ===== Адаптив ===== */
     @media (max-width: 900px) {
         body { padding: 0; }
@@ -1137,7 +1141,8 @@
     // order — порядок рядків у таблиці та в Excel
     const PROT_TYPES = [
         {
-            id: 't1', name: 'Тип 1', sub: 'Сотовий 32 мм + ДВП',
+            id: 't1', name: 'LUTZ', sub: 'Сотовий 32 мм + ДВП',
+            carton: 5,          // тип картону пачки: 5 або 3 шари
             gap: 3,
             layers: [
                 { m: 'corner', side: 'corner', t: 3 },
@@ -1350,6 +1355,12 @@
                         </table>
                     </div>
                     <div>
+                        <div class="card">
+                            <p class="card-title">Тип картону</p>
+                            <div class="seg carton-seg">
+                                ${[5, 3].map(n => `<span class="${t.carton === n ? 'active' : ''}">${n}-шаровий</span>`).join('')}
+                            </div>
+                        </div>
                         <div class="card pack-card">
                             <p class="card-title">Пачка габарити</p>
                             <p class="card-desc">Внутрішній розмір упаковки</p>
