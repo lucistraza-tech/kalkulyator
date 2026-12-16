@@ -478,6 +478,41 @@
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+    .chain-card { padding: 14px 18px; }
+    .ch-row { display: grid; grid-template-columns: 70px minmax(0, 1fr) 120px; gap: 12px; align-items: center; padding: 6px 0; }
+    .ch-row + .ch-row { border-top: 1px solid var(--stroke); }
+    .ch-name { font-weight: 600; }
+    .ch-bar { display: flex; height: 34px; border-radius: 4px; overflow: hidden; gap: 1px; }
+    .ch-seg { background: var(--c); display: grid; place-items: center; font-size: 11px; font-weight: 600; color: #1a1a1a; min-width: 18px; transition: opacity .15s; cursor: default; }
+    .ch-seg.dimmed { opacity: .2; }
+    .ch-gap { flex: 1; min-width: 18px; display: grid; place-items: center; font-size: 11px; color: var(--text-2); background: repeating-linear-gradient(45deg, transparent 0 4px, var(--stroke-strong) 4px 5px); }
+    .ch-core { flex: 8; background: var(--m-product); color: var(--m-product-text); display: grid; place-items: center; font-weight: 700; }
+    .ch-f { font-size: 13px; color: var(--text-2); white-space: nowrap; }
+    .ch-f b { color: var(--text); }
+    .ch-f b.acc { color: var(--accent); }
+    .ch-dim { font-size: 11px; color: var(--text-3); display: inline-block; width: 52px; }
+    .ch-f { font-size: 14px; }
+    .ch-expl { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+    .pack-formula { font: 600 26px "Segoe UI Variable Display", "Segoe UI", sans-serif; color: var(--accent); }
+    .pack-formula span { color: var(--text-3); font-weight: 400; }
+    .copy-row { display: flex; gap: 8px; margin-top: 4px; }
+    .copy-row input {
+        width: 90px; height: 32px; padding: 0 10px; font: inherit; text-transform: uppercase; color: var(--text);
+        background: var(--input-bg); border: 1px solid var(--input-border); border-bottom: 1px solid var(--input-bottom); border-radius: 4px; outline: none;
+    }
+    .copy-row input:focus { border-bottom: 2px solid var(--accent); }
+    .copy-row input.bad { border-bottom: 2px solid var(--danger); }
+    .btn.accent { background: var(--accent); color: var(--accent-text); border-color: transparent; flex: 1; justify-content: center; font-weight: 600; }
+    .btn.accent:hover { background: var(--accent-hover); }
+    .xl-preview { margin-top: 10px; font-size: 12px; }
+    .xl-preview summary { cursor: pointer; color: var(--accent); }
+    .xl-preview > div { overflow-x: auto; margin-top: 8px; }
+    table.xl { border-collapse: collapse; font: 11px Consolas, "Cascadia Mono", monospace; }
+    table.xl th { background: var(--card-2); color: var(--text-3); font-weight: 400; padding: 2px 6px; border: 1px solid var(--stroke); }
+    table.xl td { padding: 2px 6px; border: 1px solid var(--stroke); white-space: nowrap; max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
+    table.xl tr.ref td { background: var(--info-bg); color: var(--accent); text-align: center; font-weight: 700; }
+    @media (max-width: 700px) { .ch-row { grid-template-columns: 1fr; } }
+
     /* ===== Адаптив ===== */
     @media (max-width: 900px) {
         body { padding: 0; }
@@ -531,7 +566,7 @@
             </button>
             <button class="nav-item" data-page="protect">
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 1.5l5.5 2v4.2c0 3.2-2.3 5.6-5.5 6.8-3.2-1.2-5.5-3.6-5.5-6.8V3.5z"/><path d="M5.5 8l1.8 1.8L10.8 6.3"/></svg>
-                Захист упаковки
+                Схема пакування
             </button>
         </nav>
 
@@ -778,7 +813,7 @@
 
             <!-- ================= ЗАХИСТ УПАКОВКИ ================= -->
             <section class="page" id="page-protect">
-                <h1 class="page-title">Принцип захисту упаковки</h1>
+                <h1 class="page-title">Схема пакування</h1>
 
                 <div class="type-cards" id="protTypeCards"></div>
 
@@ -1082,134 +1117,182 @@
         }));
     })();
 
-    // ===== Захист упаковки =====
-    // Матеріали (колір + назва). Додавайте нові сюди.
+    // ===== Схема пакування =====
+    // Матеріали: name — як у файлі Excel (так і копіюється), color — колір на схемі.
     const PROT_MATERIALS = {
-        box:     { name: 'Зовнішня упаковка',    color: 'var(--m-box)' },
-        hdf:     { name: 'ХДФ 3 мм',             color: 'var(--m-hdf)' },
-        honey:   { name: 'Сотовий картон 32 мм', color: 'var(--m-honey)' },
-        corner:  { name: 'Картонний кутик',      color: 'var(--m-corner)' },
-        foam:    { name: 'Пінопласт',            color: 'var(--m-foam)' },
-        film:    { name: 'Плівка',               color: 'var(--m-film)' },
+        box:     { name: 'Пачка (упаковка постачальника)', color: 'var(--m-box)' },
+        dvp:     { name: 'ДВП чорнове 2 сорт',             color: 'var(--m-hdf)' },
+        honey:   { name: 'Сотовий картон 32мм',            color: 'var(--m-honey)' },
+        corner:  { name: 'картонний кутник 65х65х3 з друком', color: 'var(--m-corner)' },
+        foam:    { name: 'Пінопласт',                      color: 'var(--m-foam)' },
+        film:    { name: 'Плівка',                         color: 'var(--m-film)' },
     };
 
-    // Типи захисту. Шари перелічуються ЗЗОВНІ ВСЕРЕДИНУ.
-    //   long  — шари вздовж довгих сторін (йдуть на всю довжину, перекривають короткі)
-    //   short — шари на коротких сторонах (стоять між довгими)
-    //   t     — товщина, мм
-    //   corners.leg — полиця кутика, мм ('' — ще не задано)
-    // Розміри закладних рахуються автоматично від внутрішнього розміру Д × Ш × В.
+    // Типи пакування.
+    // layers — шари ЗСЕРЕДИНИ НАЗОВНІ (від деталей до пачки):
+    //   side: 'corner' — кутики на 4 кутах (товщина додається і до Д, і до Ш)
+    //   side: 'short'  — коротка сторона: деталь = (Ш + все, що всередині) × В, додає до Д
+    //   side: 'long'   — довга сторона:  деталь = (Д + все, що всередині) × В, додає до Ш
+    // gap — зазор між закладними і пачкою (внутрішній розмір для постачальника)
+    // order — порядок рядків у таблиці та в Excel
     const PROT_TYPES = [
         {
-            id: 't1', name: 'Тип 1', sub: 'Сотовий 32 мм + ХДФ',
-            allowance: { length: '−85 мм', width: '−15 мм' },
-            long:  [ { m: 'hdf', t: 3, where: 'довга сторона' } ],
-            short: [ { m: 'honey', t: 32, where: 'коротка сторона' }, { m: 'hdf', t: 3, where: 'коротка сторона' } ],
-            corners: { m: 'corner', leg: '', where: 'кути пачки' },
-            note: '',
+            id: 't1', name: 'Тип 1', sub: 'Сотовий 32 мм + ДВП',
+            gap: 3,
+            layers: [
+                { m: 'corner', side: 'corner', t: 3 },
+                { m: 'dvp',    side: 'short',  t: 3 },
+                { m: 'honey',  side: 'short',  t: 32 },
+                { m: 'dvp',    side: 'short',  t: 3 },
+                { m: 'dvp',    side: 'long',   t: 3 },
+            ],
+            order: ['honey|short', 'dvp|short', 'dvp|long', 'corner|corner'],
+            weightRow: 'Упаковочна тара Вага: нетто (  кг ) , брутто (  кг )',
+            furnitureRow: true,
         },
         { id: 't2', name: 'Тип 2', sub: 'дані згодом', draft: true },
         { id: 't3', name: 'Тип 3', sub: 'дані згодом', draft: true },
     ];
 
+    const SIDE_NAME = { corner: 'кути', short: 'коротка сторона', long: 'довга сторона' };
+
     (function () {
         const cards = document.getElementById('protTypeCards');
         const body = document.getElementById('protBody');
         let current = PROT_TYPES[0].id;
-        let dims = { d: 1200, w: 600, h: 150 };
+        let anchor = 'A2';
         try {
             const v = localStorage.getItem('protType'); if (PROT_TYPES.some(t => t.id === v)) current = v;
-            const sd = JSON.parse(localStorage.getItem('protDims') || 'null'); if (sd) dims = { ...dims, ...sd };
+            anchor = localStorage.getItem('protAnchor') || anchor;
         } catch (e) {}
 
-        const vis = t => Math.max(7, Math.round(6 + t * 0.9));   // візуальна товщина шару, px
-        const sum = arr => (arr || []).reduce((a, l) => a + l.t, 0);
-        const fmt = n => (n === '' || n == null || isNaN(n)) ? '' : +(+n).toFixed(1);
+        const vis = t => Math.max(7, Math.round(6 + t * 0.9));
+        const plus = n => n ? ` + ${n}` : '';
 
-        // ---- Розрахунок закладних деталей ----
-        function calcParts(type) {
-            const { d, w, h } = dims;
-            const S = sum(type.short), Lg = sum(type.long);
+        // ---- Розрахунок: усе в «надбавках» до Д/Ш ----
+        function calc(type) {
+            let addL = 0, addW = 0;
             const rows = [];
-            const outerL = d + 2 * S, outerW = w + 2 * Lg;
-            rows.push({ k: 'box|обгортка', m: 'box', where: 'габарит пачки', f: `Д + ${2 * S} × Ш + ${2 * Lg}`, len: outerL, wid: outerW, thk: h, thkLabel: 'В', qty: 1 });
-            (type.short || []).forEach(l => rows.push({ k: `${l.m}|${l.where}`, m: l.m, where: l.where, f: 'Ш × В', len: w, wid: h, thk: l.t, qty: 2 }));
-            (type.long || []).forEach(l => rows.push({ k: `${l.m}|${l.where}`, m: l.m, where: l.where, f: `Д + ${2 * S} × В`, len: outerL, wid: h, thk: l.t, qty: 2 }));
-            if (type.corners) { const c = type.corners; rows.push({ k: `${c.m}|${c.where}`, m: c.m, where: c.where, f: 'В', len: h, wid: c.leg, thk: '', qty: 4, cornerNote: 'полиця' }); }
-            // однакові шари (той самий матеріал і сторона) зливаємо
+            type.layers.forEach(l => {
+                const k = `${l.m}|${l.side}`;
+                if (l.side === 'corner') {
+                    rows.push({ k, m: l.m, side: l.side, L: null, W: 'H', qty: 4, t: l.t });
+                    addL += 2 * l.t; addW += 2 * l.t;
+                } else if (l.side === 'short') {
+                    rows.push({ k, m: l.m, side: l.side, L: { v: 'Ш', a: addW }, W: 'H', qty: 2, t: l.t });
+                    addL += 2 * l.t;
+                } else if (l.side === 'long') {
+                    rows.push({ k, m: l.m, side: l.side, L: { v: 'Д', a: addL }, W: 'H', qty: 2, t: l.t });
+                    addW += 2 * l.t;
+                }
+            });
+            // зливаємо однакові (той самий матеріал, сторона і розмір)
             const merged = [];
-            rows.forEach(r => { const ex = merged.find(x => x.k === r.k); if (ex) ex.qty += r.qty; else merged.push(r); });
-            return { rows: merged, outerL, outerW };
+            rows.forEach(r => {
+                const ex = merged.find(x => x.k === r.k && JSON.stringify(x.L) === JSON.stringify(r.L));
+                if (ex) ex.qty += r.qty; else merged.push({ ...r });
+            });
+            const ord = type.order || [];
+            merged.sort((a, b) => (ord.indexOf(a.k) + 1 || 99) - (ord.indexOf(b.k) + 1 || 99));
+            const g = type.gap || 0;
+            return { rows: merged, addL, addW, pack: { L: addL + g, W: addW + g } };
         }
 
         // ---- Схема «вид зверху» ----
         function buildSchema(type, mini) {
-            const W = 1000, H = 500, pad = mini ? 10 : 56;
+            const W = 1000, H = 500, pad = mini ? 8 : 56;
             const ox = pad, oy = pad, ow = W - pad * 2, oh = H - pad * 2;
             const parts = [];
-            const keyOf = (m, where) => m + '|' + where;
             let svg = '';
-            const rect = (x, y, w, h, m, where) => {
-                const k = keyOf(m, where);
-                svg += `<rect class="el" data-k="${k}" x="${x}" y="${y}" width="${w}" height="${h}" fill="${PROT_MATERIALS[m].color}" stroke="var(--card)" stroke-width="${mini ? 0.5 : 1}"/>`;
+            const sw = mini ? 0.5 : 1;
+            const rect = (x, y, w, h, k, m) => {
+                svg += `<rect class="el" data-k="${k}" x="${x}" y="${y}" width="${w}" height="${h}" fill="${PROT_MATERIALS[m].color}" stroke="var(--card)" stroke-width="${sw}"/>`;
                 parts.push({ k, cx: x + w / 2, cy: y + h / 2 });
             };
-            const boxT = mini ? 4 : 6;
-            rect(ox, oy, ow, oh, 'box', 'обгортка');
-            let ix = ox + boxT, iy = oy + boxT, iw = ow - boxT * 2, ih = oh - boxT * 2;
-            const longT = (type.long || []).reduce((a, l) => a + vis(l.t), 0);
-            let lx = ix, rx = ix + iw;
-            const shortTop = iy + longT, shortH = ih - longT * 2;
-            (type.short || []).forEach(l => {
-                const w = vis(l.t);
-                rect(lx, shortTop, w, shortH, l.m, l.where);
-                rect(rx - w, shortTop, w, shortH, l.m, l.where);
-                lx += w; rx -= w;
-            });
-            let ty = iy, by = iy + ih;
-            (type.long || []).forEach(l => {
-                const h = vis(l.t);
-                rect(ix, ty, iw, h, l.m, l.where);
-                rect(ix, by - h, iw, h, l.m, l.where);
-                ty += h; by -= h;
-            });
-            // Внутрішній простір (деталі) — без підсвічування
-            const px = lx, py = ty, pw = rx - lx, ph = by - ty;
-            svg += `<rect class="cavity" x="${px}" y="${py}" width="${pw}" height="${ph}" fill="var(--m-product)"/>`;
-            if (!mini) {
-                const st = "font:600 20px 'Segoe UI',sans-serif;fill:var(--m-product-text)";
-                svg += `<text x="${px + pw / 2}" y="${py + ph / 2 - 16}" text-anchor="middle" style="${st};font-size:15px;font-weight:400">Внутрішній розмір</text>`;
-                svg += `<text x="${px + pw / 2}" y="${py + ph / 2 + 14}" text-anchor="middle" style="${st}">Д ${fmt(dims.d)} × Ш ${fmt(dims.w)} × В ${fmt(dims.h)}</text>`;
-                // розмірні лінії внутрішнього простору
-                const m = 22, a = 'var(--m-product-text)';
-                svg += `<g style="stroke:${a};stroke-width:1;opacity:.7"><line x1="${px + 8}" y1="${py + m}" x2="${px + pw - 8}" y2="${py + m}"/><line x1="${px + 8}" y1="${py + m - 6}" x2="${px + 8}" y2="${py + m + 6}"/><line x1="${px + pw - 8}" y1="${py + m - 6}" x2="${px + pw - 8}" y2="${py + m + 6}"/>
-                        <line x1="${px + m + 8}" y1="${py + 8}" x2="${px + m + 8}" y2="${py + ph - 8}"/><line x1="${px + m + 2}" y1="${py + 8}" x2="${px + m + 14}" y2="${py + 8}"/><line x1="${px + m + 2}" y1="${py + ph - 8}" x2="${px + m + 14}" y2="${py + ph - 8}"/></g>`;
-                svg += `<text x="${px + pw / 2}" y="${py + m - 6}" text-anchor="middle" style="font:600 13px 'Segoe UI',sans-serif;fill:${a}">Д</text>`;
-                svg += `<text x="${px + m + 20}" y="${py + ph / 2 + 60}" style="font:600 13px 'Segoe UI',sans-serif;fill:${a}">Ш</text>`;
+            // пачка + зазор
+            const boxT = mini ? 3 : 5, gapV = mini ? 2 : 6;
+            rect(ox, oy, ow, oh, 'box|box', 'box');
+            svg += `<rect x="${ox + boxT}" y="${oy + boxT}" width="${ow - boxT * 2}" height="${oh - boxT * 2}" fill="var(--card)"/>`;
+            let x0 = ox + boxT + gapV, y0 = oy + boxT + gapV, x1 = ox + ow - boxT - gapV, y1 = oy + oh - boxT - gapV;
+
+            // йдемо ззовні всередину
+            const outward = [...type.layers].reverse();
+            const longs = outward.filter(l => l.side === 'long');
+            const shorts = outward.filter(l => l.side === 'short');
+            longs.forEach(l => { const h = vis(l.t), k = `${l.m}|long`; rect(x0, y0, x1 - x0, h, k, l.m); rect(x0, y1 - h, x1 - x0, h, k, l.m); y0 += h; y1 -= h; });
+            shorts.forEach(l => { const w = vis(l.t), k = `${l.m}|short`; rect(x0, y0, w, y1 - y0, k, l.m); rect(x1 - w, y0, w, y1 - y0, k, l.m); x0 += w; x1 -= w; });
+            // кутики
+            const corner = type.layers.find(l => l.side === 'corner');
+            let cx0 = x0, cy0 = y0, cx1 = x1, cy1 = y1;
+            if (corner) {
+                const th = mini ? 2 : vis(corner.t) - 1, leg = mini ? 10 : 110, k = `${corner.m}|corner`, col = PROT_MATERIALS[corner.m].color;
+                const L = (x, y, sx, sy) => `<path class="el" data-k="${k}" d="M${x} ${y + sy * leg} V${y} H${x + sx * leg}" fill="none" stroke="${col}" stroke-width="${th}"/>`;
+                const o = th / 2;
+                svg += L(x0 + o, y0 + o, 1, 1) + L(x1 - o, y0 + o, -1, 1) + L(x0 + o, y1 - o, 1, -1) + L(x1 - o, y1 - o, -1, -1);
+                parts.push({ k, cx: x0 + o, cy: y0 + o });
+                cx0 += th; cy0 += th; cx1 -= th; cy1 -= th;
             }
-            if (type.corners) {
-                const c = type.corners, k = keyOf(c.m, c.where);
-                const leg = mini ? 12 : 120, th = mini ? 2 : 5, o = th / 2;
-                const L = (x, y, sx, sy) => `<path class="el" data-k="${k}" d="M${x} ${y + sy * leg} V${y} H${x + sx * leg}" fill="none" stroke="${PROT_MATERIALS[c.m].color}" stroke-width="${th}"/>`;
-                svg += L(px + o, py + o, 1, 1) + L(px + pw - o, py + o, -1, 1) + L(px + o, py + ph - o, 1, -1) + L(px + pw - o, py + ph - o, -1, -1);
-                parts.push({ k, cx: px + o, cy: py + o });
-            }
+            // деталі (не інтерактивні)
+            svg += `<rect x="${cx0}" y="${cy0}" width="${cx1 - cx0}" height="${cy1 - cy0}" fill="var(--m-product)"/>`;
             if (mini) return `<svg class="tc-mini" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${svg}</svg>`;
 
+            const mx = (cx0 + cx1) / 2, my = (cy0 + cy1) / 2, a = 'var(--m-product-text)';
+            svg += `<text x="${mx}" y="${my - 10}" text-anchor="middle" style="font:600 24px 'Segoe UI',sans-serif;fill:${a}">Деталі</text>`;
+            svg += `<text x="${mx}" y="${my + 20}" text-anchor="middle" style="font:16px 'Segoe UI',sans-serif;fill:${a}">Д × Ш × В</text>`;
+            // розмірні лінії Д і Ш
+            const m = 26;
+            svg += `<g style="stroke:${a};stroke-width:1;opacity:.75">
+                <line x1="${cx0 + 10}" y1="${cy0 + m}" x2="${cx1 - 10}" y2="${cy0 + m}"/><line x1="${cx0 + 10}" y1="${cy0 + m - 6}" x2="${cx0 + 10}" y2="${cy0 + m + 6}"/><line x1="${cx1 - 10}" y1="${cy0 + m - 6}" x2="${cx1 - 10}" y2="${cy0 + m + 6}"/>
+                <line x1="${cx0 + m + 6}" y1="${cy0 + 10}" x2="${cx0 + m + 6}" y2="${cy1 - 10}"/><line x1="${cx0 + m}" y1="${cy0 + 10}" x2="${cx0 + m + 12}" y2="${cy0 + 10}"/><line x1="${cx0 + m}" y1="${cy1 - 10}" x2="${cx0 + m + 12}" y2="${cy1 - 10}"/></g>`;
+            svg += `<text x="${mx}" y="${cy0 + m - 8}" text-anchor="middle" style="font:600 14px 'Segoe UI',sans-serif;fill:${a}">Д</text>`;
+            svg += `<text x="${cx0 + m + 14}" y="${my + 70}" style="font:600 14px 'Segoe UI',sans-serif;fill:${a}">Ш</text>`;
+
+            // виноски
             const occ = {}, seen = new Set(), legend = [];
             parts.forEach(p => { (occ[p.k] = occ[p.k] || []).push(p); if (!seen.has(p.k)) { seen.add(p.k); legend.push({ ...p }); } });
             let flip = 0;
-            legend.forEach(p => { const l = occ[p.k]; if (l.length === 2 && p.k.includes('коротка')) { const pick = l[flip++ % 2]; p.cx = pick.cx; p.cy = pick.cy; } });
+            legend.forEach(p => { if (p.k.endsWith('|short')) { const l = occ[p.k]; const pick = l[(flip++) % l.length]; p.cx = pick.cx; p.cy = pick.cy; } });
+            // нумерація як у таблиці / Excel; пачка — «П»
+            const ord = type.order || [];
+            legend.sort((a, b) => (a.k === 'box|box' ? -1 : (ord.indexOf(a.k) + 1 || 99)) - (b.k === 'box|box' ? -1 : (ord.indexOf(b.k) + 1 || 99)));
             let callouts = '';
             legend.forEach((p, i) => {
-                const n = i + 1, isBox = p.k.startsWith('box');
-                let tx = p.cx, tyy = p.cy < H / 2 ? 24 : H - 24;
+                const isBox = p.k === 'box|box', n = isBox ? 'П' : i;
+                let tx = p.cx, ty = p.cy < H / 2 ? 24 : H - 24;
                 const sx = isBox ? ox + ow - 2 : p.cx, sy = isBox ? oy + 2 : p.cy;
-                if (isBox) { tyy = 24; tx = W - 30; }
-                callouts += `<g class="callout" data-k="${p.k}"><line x1="${sx}" y1="${sy}" x2="${tx}" y2="${tyy}"/><circle cx="${tx}" cy="${tyy}" r="14"/><text x="${tx}" y="${tyy}">${n}</text></g>`;
+                if (isBox) { ty = 24; tx = W - 30; }
+                callouts += `<g class="callout" data-k="${p.k}"><line x1="${sx}" y1="${sy}" x2="${tx}" y2="${ty}"/><circle cx="${tx}" cy="${ty}" r="14"/><text x="${tx}" y="${ty}">${n}</text></g>`;
                 p.n = n;
             });
             return { svg: `<svg class="prot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Схема пакування ${type.name}">${svg}${callouts}</svg>`, legend };
+        }
+
+        // ---- Ланцюжок розмірів (як складається Д+… і Ш+…) ----
+        function chain(type, dir) {
+            const c = calc(type);
+            // шари, що додають у цьому напрямку, ззовні всередину
+            const outward = [...type.layers].reverse().filter(l => l.side === 'corner' || (dir === 'L' ? l.side === 'short' : l.side === 'long'));
+            const seg = (l) => `<div class="ch-seg" data-k="${l.m}|${l.side}" style="--c:${PROT_MATERIALS[l.m].color};flex:${Math.max(1.2, l.t / 6)}" title="${PROT_MATERIALS[l.m].name}">${l.t}</div>`;
+            const left = outward.map(seg).join('');
+            const right = [...outward].reverse().map(seg).join('');
+            const add = dir === 'L' ? c.addL : c.addW, total = dir === 'L' ? c.pack.L : c.pack.W;
+            const each = outward.map(l => l.t).join(' + ');
+            const v = dir === 'L' ? 'Д' : 'Ш';
+            return `<div class="ch-row">
+                <div class="ch-name">${dir === 'L' ? 'Довжина' : 'Ширина'}</div>
+                <div>
+                    <div class="ch-bar">
+                        <div class="ch-gap" title="зазор">${type.gap}</div>${left}
+                        <div class="ch-core">${v}</div>
+                        ${right}<div class="ch-gap" title="зазор">${type.gap}</div>
+                    </div>
+                    <div class="ch-expl">${v} + 2×(${each}) = ${v} + ${add}, &nbsp;+ зазор ${type.gap}</div>
+                </div>
+                <div class="ch-res">
+                    <div class="ch-f"><span class="ch-dim">закладні</span> <b>${v} + ${add}</b></div>
+                    <div class="ch-f"><span class="ch-dim">пачка</span> <b class="acc">${v} + ${total}</b></div>
+                </div>
+            </div>`;
         }
 
         function renderCards() {
@@ -1226,134 +1309,147 @@
             }));
         }
 
+        const fL = r => r.L ? `${r.L.v}${plus(r.L.a)}` : '';
+        const fW = r => r.W === 'H' ? 'В' : '';
+
         function renderBody() {
             const t = PROT_TYPES.find(x => x.id === current);
             if (t.draft) {
                 body.innerHTML = `<div class="card empty-state">
                     <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="16" width="48" height="32" rx="3" stroke-dasharray="5 4"/><path d="M32 26v12M26 32h12"/></svg>
                     <div style="font-weight:600;color:var(--text)">${t.name}: дані ще не внесені</div>
-                    <div>Схема з'явиться, щойно буде описано шари захисту.</div></div>`;
+                    <div>Схема з'явиться, щойно буде описано шари.</div></div>`;
                 return;
             }
+            const c = calc(t);
+            const { svg, legend } = buildSchema(t, false);
+            const pos = {}; legend.forEach(p => pos[p.k] = p.n);
+
+            const rowsHtml = c.rows.map(r => `<tr data-k="${r.k}">
+                <td class="num">${pos[r.k] || ''}</td>
+                <td>${PROT_MATERIALS[r.m].name}<span class="alt">${SIDE_NAME[r.side]}${r.side !== 'corner' ? ', товщ. ' + r.t + ' мм' : ''}</span></td>
+                <td class="formula">${fL(r) || '<span class="placeholder">—</span>'}</td>
+                <td class="formula">${fW(r)}</td>
+                <td class="r norm">${r.qty} шт</td></tr>`).join('');
+
             body.innerHTML = `
                 <div class="prot-layout">
                     <div>
-                        <div class="card prot-schema-card" id="protSchema"></div>
-                        <div class="table-head">
-                            <h2 class="page-subtitle" style="margin:0">Закладні деталі на одну пачку</h2>
-                            <button class="btn" id="protCopy">
-                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>
-                                Копіювати для Excel
-                            </button>
+                        <div class="card prot-schema-card">${svg}</div>
+                        <h2 class="page-subtitle">Як складається розмір</h2>
+                        <div class="card chain-card">${chain(t, 'L')}${chain(t, 'W')}
+                            <div class="formula-hint" style="margin-top:10px">Д, Ш, В — габарит деталей. Висота всіх закладних і пачки = В.</div>
                         </div>
+                        <h2 class="page-subtitle">Закладні деталі</h2>
                         <table class="info" id="protItems">
-                            <thead><tr><th>Поз.</th><th>Матеріал</th><th>Формула</th><th class="r">Довжина</th><th class="r">Ширина</th><th class="r">Товщ.</th><th class="r">К-сть</th></tr></thead>
-                            <tbody></tbody>
+                            <thead><tr><th>Поз.</th><th>Найменування</th><th>Довжина</th><th>Ширина</th><th class="r">К-сть</th></tr></thead>
+                            <tbody>${rowsHtml}</tbody>
                         </table>
-                        <div class="formula-hint">Д, Ш, В — внутрішній розмір пачки (довжина, ширина, висота). Поз. = номер на схемі.</div>
-                        ${t.note ? `<div class="infobar info"><div class="ib-icon">i</div><div>${t.note}</div></div>` : ''}
                     </div>
                     <div>
-                        <div class="card">
-                            <p class="card-title">Внутрішній розмір пачки</p>
-                            <p class="card-desc">Від нього рахуються закладні деталі та габарит</p>
-                            <div class="dim-inputs">
-                                <label>Д, мм<input type="number" id="protD" min="1" value="${dims.d}"></label>
-                                <label>Ш, мм<input type="number" id="protW" min="1" value="${dims.w}"></label>
-                                <label>В, мм<input type="number" id="protH" min="1" value="${dims.h}"></label>
-                            </div>
-                            <div class="stat-tiles" style="margin-top:12px">
-                                <div class="stat-tile"><div class="st-label">Габарит пачки</div><div class="st-val" id="protOuter">—</div><div class="st-label" id="protOuterH"></div></div>
-                                <div class="stat-tile"><div class="st-label">Відносно деталей</div><div class="st-val" style="font-size:15px;line-height:1.6">Д ${t.allowance?.length || '—'}<br>Ш ${t.allowance?.width || '—'}</div></div>
-                            </div>
+                        <div class="card pack-card">
+                            <p class="card-title">Пачка габарити</p>
+                            <p class="card-desc">Внутрішній розмір упаковки для постачальника</p>
+                            <div class="pack-formula">Д + ${c.pack.L} <span>×</span> Ш + ${c.pack.W} <span>×</span> В</div>
+                            <p class="card-desc" style="margin:8px 0 0">= закладні (Д + ${c.addL} × Ш + ${c.addW}) + зазор ${t.gap} мм</p>
                         </div>
                         <div class="card">
-                            <p class="card-title">Склад захисту</p>
-                            <p class="card-desc">Наведіть на елемент, щоб підсвітити його на схемі</p>
-                            <ul class="legend" id="protLegend"></ul>
+                            <p class="card-title">Копіювати в Excel</p>
+                            <p class="card-desc">Формули з прив'язкою до габариту деталей у трьох клітинках — як у вашому файлі.</p>
+                            <label style="font-size:12px;color:var(--text-2)">Вставляти в клітинку</label>
+                            <div class="copy-row">
+                                <input type="text" id="protAnchor" value="${anchor}" spellcheck="false">
+                                <button class="btn accent" id="protCopy">
+                                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>
+                                    Копіювати
+                                </button>
+                            </div>
+                            <div class="formula-hint" id="protRefHint"></div>
+                            <details class="xl-preview"><summary>Що буде скопійовано</summary><div id="protPreview"></div></details>
+                        </div>
+                        <div class="card">
+                            <p class="card-title">Склад</p>
+                            <p class="card-desc">Наведіть на елемент, щоб підсвітити його</p>
+                            <ul class="legend" id="protLegend">${legend.map(p => {
+                                const [m, side] = p.k.split('|');
+                                const sub = m === 'box' ? `внутрішній розмір = закладні + ${t.gap} мм` : SIDE_NAME[side];
+                                return `<li data-k="${p.k}"><span class="lg-num">${p.n}</span><span class="lg-sw" style="background:${PROT_MATERIALS[m].color}"></span><span><span class="lg-name">${PROT_MATERIALS[m].name}</span><br><span class="lg-where">${sub}</span></span></li>`;
+                            }).join('')}<li class="static"><span class="lg-num" style="visibility:hidden">0</span><span class="lg-sw" style="background:var(--m-product)"></span><span><span class="lg-name">Деталі</span><br><span class="lg-where">Д × Ш × В</span></span></li></ul>
                         </div>
                     </div>
                 </div>
-                <div class="toast" id="protToast">Таблицю скопійовано — вставте в Excel (Ctrl+V)</div>`;
-
-            ['protD', 'protW', 'protH'].forEach((id, i) => body.querySelector('#' + id).addEventListener('input', e => {
-                dims[['d', 'w', 'h'][i]] = parseFloat(e.target.value) || 0;
-                try { localStorage.setItem('protDims', JSON.stringify(dims)); } catch (err) {}
-                update(t);
-            }));
-            body.querySelector('#protCopy').addEventListener('click', () => copyExcel(t));
-            update(t);
-        }
-
-        let lastCalc = null;
-        function update(t) {
-            const { svg, legend } = buildSchema(t, false);
-            body.querySelector('#protSchema').innerHTML = svg;
-            const calc = calcParts(t); lastCalc = calc;
-            const pos = {}; legend.forEach(p => pos[p.k] = p.n);
-            calc.rows.forEach(r => r.pos = pos[r.k] || '');
-            calc.rows.sort((a, b) => a.pos - b.pos);
-
-            const dash = '<span class="placeholder">—</span>';
-            const cell = v => (v === '' || v == null) ? dash : fmt(v);
-            body.querySelector('#protItems tbody').innerHTML = calc.rows.map(r => `<tr data-k="${r.k}">
-                <td class="num">${r.pos}</td>
-                <td>${PROT_MATERIALS[r.m].name}<span class="alt">${r.where}</span></td>
-                <td class="formula">${r.f}</td>
-                <td class="r norm">${cell(r.len)}</td>
-                <td class="r">${cell(r.wid)}${r.cornerNote && r.wid === '' ? '' : ''}</td>
-                <td class="r">${r.k.startsWith('box') ? 'В ' + fmt(r.thk) : cell(r.thk)}</td>
-                <td class="r norm">${r.qty}</td></tr>`).join('');
-
-            body.querySelector('#protOuter').textContent = `${fmt(calc.outerL)} × ${fmt(calc.outerW)}`;
-            body.querySelector('#protOuterH').textContent = `висота ${fmt(dims.h)} мм`;
-
-            body.querySelector('#protLegend').innerHTML = legend.map(p => {
-                const [m, where] = p.k.split('|');
-                return `<li data-k="${p.k}"><span class="lg-num">${p.n}</span><span class="lg-sw" style="background:${PROT_MATERIALS[m].color}"></span>
-                        <span><span class="lg-name">${PROT_MATERIALS[m].name}</span><br><span class="lg-where">${where}</span></span></li>`;
-            }).join('') + `<li class="static"><span class="lg-num" style="visibility:hidden">0</span><span class="lg-sw" style="background:var(--m-product)"></span><span><span class="lg-name">Деталі</span><br><span class="lg-where">внутрішній розмір</span></span></li>`;
+                <div class="toast" id="protToast"></div>`;
 
             const svgEl = body.querySelector('.prot-svg');
             const hl = k => {
                 svgEl.classList.toggle('dim', !!k);
                 svgEl.querySelectorAll('.el, .callout').forEach(e => e.classList.toggle('hl', e.dataset.k === k));
-                body.querySelectorAll('#protLegend li').forEach(e => e.classList.toggle('hl', !!k && e.dataset.k === k));
+                body.querySelectorAll('#protLegend li[data-k]').forEach(e => e.classList.toggle('hl', !!k && e.dataset.k === k));
                 body.querySelectorAll('#protItems tbody tr').forEach(e => e.classList.toggle('hl', !!k && e.dataset.k === k));
+                body.querySelectorAll('.ch-seg').forEach(e => e.classList.toggle('dimmed', !!k && e.dataset.k !== k));
             };
-            body.querySelectorAll('.prot-svg [data-k], #protLegend li[data-k], #protItems tbody tr[data-k]').forEach(e => {
+            body.querySelectorAll('.prot-svg [data-k], #protLegend li[data-k], #protItems tbody tr[data-k], .ch-seg').forEach(e => {
                 e.addEventListener('mouseenter', () => hl(e.dataset.k));
                 e.addEventListener('mouseleave', () => hl(null));
             });
+
+            const anchorEl = body.querySelector('#protAnchor');
+            const refresh = () => {
+                const b = buildExcel(t, anchorEl.value);
+                anchorEl.classList.toggle('bad', !b);
+                if (!b) { body.querySelector('#protRefHint').textContent = 'Вкажіть клітинку, напр. A2'; return; }
+                body.querySelector('#protRefHint').innerHTML = `Габарит деталей береться з <b>${b.refs.join(', ')}</b> (рядок над вставкою)`;
+                body.querySelector('#protPreview').innerHTML = `<table class="xl"><tr><th></th>${b.grid[0].map((_, i) => `<th>${colName(b.c0 + i)}</th>`).join('')}</tr>` +
+                    `<tr class="ref"><th>${b.r0 - 1}</th>${b.grid[0].map((_, i) => `<td>${i >= 2 && i <= 4 ? ['Д', 'Ш', 'В'][i - 2] : ''}</td>`).join('')}</tr>` +
+                    b.grid.map((row, ri) => `<tr><th>${b.r0 + ri}</th>${row.map(v => `<td>${String(v).replace(/</g, '&lt;')}</td>`).join('')}</tr>`).join('') + `</table>`;
+            };
+            anchorEl.addEventListener('input', () => { try { localStorage.setItem('protAnchor', anchorEl.value.toUpperCase()); } catch (e) {} refresh(); });
+            body.querySelector('#protCopy').addEventListener('click', () => {
+                const b = buildExcel(t, anchorEl.value);
+                if (!b) return;
+                copyText(b.grid.map(r => r.join('\t')).join('\r\n'), `Скопійовано — у Excel виділіть ${b.start} і натисніть Ctrl+V`);
+            });
+            refresh();
         }
 
-        // ---- Копіювання в буфер для Excel ----
-        function copyExcel(t) {
-            const head = ['Поз.', 'Матеріал', 'Де', 'Формула', 'Довжина, мм', 'Ширина, мм', 'Товщина, мм', 'К-сть, шт'];
-            const rows = lastCalc.rows.map(r => [r.pos, PROT_MATERIALS[r.m].name, r.where, r.f, fmt(r.len), fmt(r.wid), r.k.startsWith('box') ? '' : fmt(r.thk), r.qty]);
-            const title = `${t.name} (${t.sub}). Внутрішній розмір Д ${fmt(dims.d)} × Ш ${fmt(dims.w)} × В ${fmt(dims.h)} мм`;
-            const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-            // числа з комою — щоб український Excel сприйняв їх як числа
-            const num = v => typeof v === 'number' ? String(v).replace('.', ',') : v;
-            const tsv = [title, head.join('\t'), ...rows.map(r => r.map(num).join('\t'))].join('\r\n');
-            const html = `<table border="1" style="border-collapse:collapse;font-family:Calibri">`
-                + `<tr><td colspan="${head.length}"><b>${esc(title)}</b></td></tr>`
-                + `<tr>${head.map(h => `<th style="background:#d9e1f2">${esc(h)}</th>`).join('')}</tr>`
-                + rows.map(r => `<tr>${r.map(v => `<td${typeof v === 'number' ? ' style="mso-number-format:General"' : ''}>${esc(num(v))}</td>`).join('')}</tr>`).join('')
-                + `</table>`;
-            const done = () => { const toast = document.getElementById('protToast'); toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2200); };
+        // ---- Excel ----
+        const colName = n => { let s = ''; n++; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+        function parseCell(a) {
+            const m = /^\s*([A-Za-z]{1,3})\s*(\d{1,7})\s*$/.exec(a || '');
+            if (!m) return null;
+            const c = m[1].toUpperCase().split('').reduce((acc, ch) => acc * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+            const r = parseInt(m[2]);
+            return r >= 2 ? { c, r } : null;
+        }
+        // Повторює структуру вашого файлу: рядок над вставкою — габарит деталей у колонках C:E (відносно вставки).
+        function buildExcel(type, a) {
+            const p = parseCell(a); if (!p) return null;
+            const c0 = p.c, r0 = p.r;
+            const ref = (dc, r) => `${colName(c0 + dc)}${r}`;
+            const D = ref(2, r0 - 1), S = ref(3, r0 - 1), V = ref(4, r0 - 1);
+            const c = calc(type);
+            const grid = [];
+            const rowPack = r0 + 1;               // «Пачка габарити»
+            const packH = ref(4, rowPack);
+            const f = (base, add) => `=${base}${add ? '+' + add : ''}`;
+            grid.push([type.weightRow || '', '', '', '', '', '']);
+            grid.push(['Пачка габарити', '', f(D, c.pack.L), f(S, c.pack.W), `=${V}`, '']);
+            if (type.furnitureRow) grid.push(['Пачка фурнітура', '', 'х', 'х', 'х', '']);
+            grid.push(['Закладні деталі', '', '', '', '', '']);
+            c.rows.forEach(r => {
+                const len = r.L ? f(r.L.v === 'Д' ? D : S, r.L.a) : '';
+                grid.push([PROT_MATERIALS[r.m].name, '', len, `=${packH}`, r.qty, 'шт']);
+            });
+            // кутник: як у файлі — довжина (В) у колонці D, колонка C порожня
+            return { grid, c0, r0, start: `${colName(c0)}${r0}`, refs: [D, S, V] };
+        }
+        function copyText(text, msg) {
+            const done = () => { const toast = document.getElementById('protToast'); toast.textContent = msg; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2600); };
             const fallback = () => {
-                const ta = document.createElement('textarea'); ta.value = tsv; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
                 document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { alert('Не вдалося скопіювати'); } ta.remove();
             };
-            try {
-                if (navigator.clipboard && window.ClipboardItem) {
-                    navigator.clipboard.write([new ClipboardItem({
-                        'text/plain': new Blob([tsv], { type: 'text/plain' }),
-                        'text/html': new Blob([html], { type: 'text/html' }),
-                    })]).then(done, fallback);
-                } else fallback();
-            } catch (e) { fallback(); }
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
         }
 
         renderCards(); renderBody();
